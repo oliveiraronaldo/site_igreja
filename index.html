@@ -54,14 +54,21 @@
             guiando almas à verdade do Evangelho de Jesus Cristo. Venha nos visitar e celebrar conosco!
           </p>
           <div class="hero-cta">
-            <a class="pill dark" href="#cultos">Horários dos cultos <span>↓</span></a>
-            <a class="pill line" href="#visite">Como chegar</a>
+            <a class="pill dark" href="#cultos">Ver horários dos cultos <span>↓</span></a>
+            <a class="hero-link" href="#visite">Como chegar <span>→</span></a>
           </div>
         </div>
 
+        <!-- No celular, o CSS reorganiza: título, texto, próximo culto, botão e, por fim, a foto -->
         <div class="hero-art">
-          <div class="arch">
-            <img width="1031" height="577" fetchpriority="high" decoding="async" src="./assets/fachada.webp" alt="Fachada do templo da Assembleia de Deus Missão em Ituiutaba" />
+          <div class="arch-wrap">
+            <div class="arch">
+              <img width="1031" height="577" fetchpriority="high" decoding="async" src="./assets/fachada.webp" alt="Fachada do templo da Assembleia de Deus Missão em Ituiutaba" />
+            </div>
+            <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
+              <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+              <text><textPath href="#circ">ALEGREI-ME QUANDO ME DISSERAM ✦ SALMOS 122:1 ✦ </textPath></text>
+            </svg>
           </div>
           <div class="ticket" aria-live="polite">
             <div class="ticket-top">
@@ -74,20 +81,8 @@
               <span id="nextIn" class="ticket-in"></span>
             </div>
           </div>
-          <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
-            <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-            <text><textPath href="#circ">ALEGREI-ME QUANDO ME DISSERAM ✦ SALMOS 122:1 ✦ </textPath></text>
-          </svg>
         </div>
       </section>
-
-      <!-- ============ Faixa ============ -->
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>Adoração</span><i>✦</i><span>Palavra</span><i>✦</i><span>Oração</span><i>✦</i><span>Comunhão</span><i>✦</i><span>Missão</span><i>✦</i>
-          <span>Adoração</span><i>✦</i><span>Palavra</span><i>✦</i><span>Oração</span><i>✦</i><span>Comunhão</span><i>✦</i><span>Missão</span><i>✦</i>
-        </div>
-      </div>
 
       <!-- ============ Cultos ============ -->
       <section class="sec" id="cultos">
