@@ -262,3 +262,29 @@ def test_ferramentas_de_desenvolvimento_fora_do_site():
     for pasta in [".claude", ".github", "tests"]:
         assert pasta in ignorados, "%s precisa estar no .vercelignore" % pasta
 
+
+
+# ---------- Desempenho e acessibilidade (melhorias visuais) ----------
+
+LIMITE_IMAGENS_KB = 600  # soma das imagens que cada página carrega
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_imagens_com_dimensoes_e_leves(pagina):
+    sem_dimensao, total = [], 0
+    for tag, a, _ in _ler(pagina).tags:
+        if tag != "img" or not a.get("src", "").startswith("./assets/"):
+            continue
+        if not (a.get("width") and a.get("height")):
+            sem_dimensao.append(a["src"])
+        total += (RAIZ / a["src"][2:]).stat().st_size
+    assert not sem_dimensao, "Imagens sem width/height (causam saltos no carregamento): %s" % sem_dimensao
+    assert total <= LIMITE_IMAGENS_KB * 1024, "Imagens da página somam %d KB (limite %d KB): otimize com tests/otimizar_imagens.py" % (total // 1024, LIMITE_IMAGENS_KB)
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_link_para_pular_ao_conteudo(pagina):
+    coletor = _ler(pagina)
+    assert "conteudo" in coletor.ids
+    primeiro_link = next(a for tag, a, _ in coletor.tags if tag == "a")
+    assert primeiro_link.get("href") == "#conteudo", "O primeiro link da página deve ser o de pular para o conteúdo"

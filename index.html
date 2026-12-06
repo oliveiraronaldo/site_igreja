@@ -6,7 +6,7 @@
     <title>Assembleia de Deus Missão – Ituiutaba, MG</title>
     <meta name="description" content="Assembleia de Deus Missão em Ituiutaba, MG. Horários dos cultos, como chegar, transmissões ao vivo e contribuições." />
     <meta name="theme-color" content="#f3ece0" />
-    <link rel="icon" type="image/png" href="./assets/logo.png" />
+    <link rel="icon" type="image/png" href="./assets/icone.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -14,12 +14,13 @@
     <script>document.documentElement.classList.add("js");</script>
   </head>
   <body class="page-home">
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
     <div class="grain" aria-hidden="true"></div>
 
     <!-- ============ Cabeçalho (igual em todas as páginas) ============ -->
     <header id="topo">
       <a class="mark" href="#inicio" aria-label="Início">
-        <span class="mark-logo"><img src="./assets/logo.png" alt="" /></span>
+        <span class="mark-logo"><img width="192" height="192" decoding="async" src="./assets/logo.webp" alt="" /></span>
         <span class="mark-text">AD <i>Missão</i></span>
       </a>
       <nav id="menu" aria-label="Principal">
@@ -32,13 +33,13 @@
         <a href="ministerios">Ministérios</a>
         <a href="congregacoes">Congregações</a>
       </nav>
-      <a class="live" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/live" target="_blank" rel="noopener">
-        <span class="live-dot"></span> Ao vivo
+      <a class="live" id="liveBtn" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/streams" target="_blank" rel="noopener">
+        <span class="live-dot" aria-hidden="true"></span> <span class="live-label">Assistir</span>
       </a>
       <button class="burger" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
     </header>
 
-    <main>
+    <main id="conteudo">
       <!-- ============ Início ============ -->
       <section class="hero" id="inicio">
         <div class="hero-copy">
@@ -60,7 +61,7 @@
 
         <div class="hero-art">
           <div class="arch">
-            <img src="./assets/fachada.PNG" alt="Fachada do templo da Assembleia de Deus Missão em Ituiutaba" />
+            <img width="1031" height="577" fetchpriority="high" decoding="async" src="./assets/fachada.webp" alt="Fachada do templo da Assembleia de Deus Missão em Ituiutaba" />
           </div>
           <div class="ticket" aria-live="polite">
             <div class="ticket-top">
@@ -127,7 +128,7 @@
       <!-- ============ Chamadas para Quem somos, Ministérios e Congregações ============ -->
       <div class="sec teaser-wrap">
         <a class="teaser" href="quem-somos">
-          <span class="faces" aria-hidden="true"><img src="./assets/logo.png" alt="" style="background:var(--ink)" /></span>
+          <span class="faces" aria-hidden="true"><img width="192" height="192" decoding="async" src="./assets/logo.webp" alt="" style="background:var(--ink)" /></span>
           <span class="teaser-text">
             <b>Uma igreja feita de gerações.</b>
             Nascida de um chamado missionário e construída pelas mãos das famílias de Ituiutaba. Conheça nossa história.
@@ -137,7 +138,7 @@
 
         <a class="teaser" href="ministerios">
           <span class="faces" aria-hidden="true">
-            <img src="./assets/missaokids.png" alt="" /><img src="./assets/missaoteens.png" alt="" /><img src="./assets/missaojovem.png" alt="" /><img src="./assets/missaomulheres.png" alt="" /><img src="./assets/missaohomens.png" alt="" /><img src="./assets/melhoridade.png" alt="" /><img src="./assets/orquestra.png" alt="" /><img src="./assets/louvor.png" alt="" />
+            <img width="318" height="320" loading="lazy" decoding="async" src="./assets/missaokids.webp" alt="" /><img width="317" height="320" loading="lazy" decoding="async" src="./assets/missaoteens.webp" alt="" /><img width="320" height="319" loading="lazy" decoding="async" src="./assets/missaojovem.webp" alt="" /><img width="317" height="320" loading="lazy" decoding="async" src="./assets/missaomulheres.webp" alt="" /><img width="316" height="320" loading="lazy" decoding="async" src="./assets/missaohomens.webp" alt="" /><img width="320" height="317" loading="lazy" decoding="async" src="./assets/melhoridade.webp" alt="" /><img width="544" height="560" loading="lazy" decoding="async" src="./assets/orquestra.webp" alt="" /><img width="549" height="560" loading="lazy" decoding="async" src="./assets/louvor.webp" alt="" />
           </span>
           <span class="teaser-text">
             <b>Há um lugar para você.</b>
@@ -169,7 +170,7 @@
         <ul class="index">
           <li>
             <a href="https://www.youtube.com/@assembleiadedeus.ituiutaba" target="_blank" rel="noopener noreferrer">
-              <img src="./assets/youtube.png" alt="" />
+              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/youtube.webp" alt="" />
               <span class="i-name">YouTube</span>
               <span class="i-desc">Cultos ao vivo e mensagens gravadas</span>
               <span class="i-arrow">→</span>
@@ -177,7 +178,7 @@
           </li>
           <li>
             <a href="https://www.instagram.com/assembleiadedeus.ituiutaba" target="_blank" rel="noopener noreferrer">
-              <img src="./assets/instagram.png" alt="" />
+              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/instagram.webp" alt="" />
               <span class="i-name">Instagram</span>
               <span class="i-desc">@assembleiadedeus.ituiutaba</span>
               <span class="i-arrow">→</span>
@@ -185,7 +186,7 @@
           </li>
           <li>
             <a href="https://chat.whatsapp.com/AYAnTS1vn7K410V5juhOML?s=sw&amp;p=i&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener noreferrer">
-              <img src="./assets/whatsapp.png" alt="" />
+              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/whatsapp.webp" alt="" />
               <span class="i-name">WhatsApp</span>
               <span class="i-desc">Grupo informativo da igreja</span>
               <span class="i-arrow">→</span>
@@ -209,7 +210,7 @@
             <div class="pix-head">
               <span>PIX</span><span>Dízimos &amp; ofertas</span>
             </div>
-            <img class="pix-qr" src="./assets/qrcode.png" alt="QR Code para contribuição via PIX" />
+            <img width="744" height="721" loading="lazy" decoding="async" class="pix-qr" src="./assets/qrcode.webp" alt="QR Code para contribuição via PIX" />
             <p class="pix-label">Leia o QR Code no app do seu banco</p>
           </div>
         </div>

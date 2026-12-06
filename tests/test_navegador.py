@@ -272,3 +272,31 @@ def test_congregacoes_teclado(abrir):
     page.keyboard.press("ArrowDown")  # volta para a primeira
     _painel_mostra(page, *CONGREGACOES[0][1:])
     assert page.evaluate("document.activeElement.getAttribute('aria-selected')") == "true"
+
+
+# ---------- Botão de transmissão ----------
+
+@pytest.mark.parametrize(
+    "agora, ao_vivo",
+    [
+        (datetime.datetime(2026, 11, 22, 19, 25, tzinfo=FUSO), True),   # domingo, 5 min antes do culto das 19:30
+        (datetime.datetime(2026, 11, 22, 20, 45, tzinfo=FUSO), True),   # domingo, culto em andamento
+        (datetime.datetime(2026, 11, 22, 21, 31, tzinfo=FUSO), False),  # domingo, depois do culto
+        (datetime.datetime(2026, 11, 18, 10, 0, tzinfo=FUSO), False),   # quarta de manhã, sem culto
+    ],
+)
+@pytest.mark.parametrize("pagina", ["index.html", "congregacoes.html"])
+def test_botao_ao_vivo_so_no_horario_do_culto(abrir, pagina, agora, ao_vivo):
+    page, problemas = abrir(pagina, "celular", agora=agora)
+    botao = page.locator("#liveBtn")
+    assert ("is-live" in botao.get_attribute("class")) == ao_vivo
+    assert botao.locator(".live-label").text_content() == ("Ao vivo agora" if ao_vivo else "Assistir")
+    assert botao.get_attribute("href").endswith("/live" if ao_vivo else "/streams")
+    assert not problemas, "\n".join(problemas)
+
+
+def test_link_pular_aparece_ao_usar_teclado(abrir):
+    page, _ = abrir("index.html", "computador")
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.className") == "skip"
+    page.wait_for_function("document.querySelector('.skip').getBoundingClientRect().top >= 0")

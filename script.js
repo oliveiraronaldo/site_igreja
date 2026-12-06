@@ -126,6 +126,30 @@ if ($("nextName")) {
   setInterval(atualizarProximo, 30000);
 }
 
+// ---------- Botão de transmissão (todas as páginas) ----------
+// Fora do horário: "Assistir" (vídeos do canal). Dos 10 min antes do início
+// até 2 h depois de um culto da lista CULTOS: "Ao vivo agora" (página /live).
+var CANAL = "https://www.youtube.com/@assembleiadedeus.ituiutaba";
+function cultoAgora() {
+  var agora = new Date(), minAgora = agora.getHours() * 60 + agora.getMinutes();
+  return CULTOS.some(function (c) {
+    var p = c.h.split(":"), inicio = +p[0] * 60 + +p[1];
+    return c.d === agora.getDay() && minAgora >= inicio - 10 && minAgora < inicio + 120;
+  });
+}
+function atualizarAoVivo() {
+  var b = $("liveBtn");
+  if (!b) return;
+  var aoVivo = cultoAgora();
+  b.classList.toggle("is-live", aoVivo);
+  b.href = CANAL + (aoVivo ? "/live" : "/streams");
+  b.querySelector(".live-label").textContent = aoVivo ? "Ao vivo agora" : "Assistir";
+}
+if ($("liveBtn")) {
+  atualizarAoVivo();
+  setInterval(atualizarAoVivo, 60000);
+}
+
 // ---------- Congregações ----------
 (function () {
   var box = $("congs");
@@ -207,7 +231,7 @@ if ($("nextName")) {
         '<div class="cg-actions">' +
           (c.instagram
             ? '<a class="pill dark cg-insta" href="https://www.instagram.com/' + c.instagram + '/" target="_blank" rel="noopener">' +
-              '<img src="./assets/instagram.png" alt="" /> @' + c.instagram + "</a>"
+              '<img src="./assets/instagram.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /> @' + c.instagram + "</a>"
             : "") +
           '<a class="pill line" href="' + mapa + '" target="_blank" rel="noopener">Como chegar ↗</a>' +
         "</div>" +
