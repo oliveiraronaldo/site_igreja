@@ -197,10 +197,13 @@ def test_rodape_tem_email_de_contato(pagina):
     assert ">%s</a>" % EMAIL_CONTATO in rodape, "O e-mail deve aparecer escrito, não só no link"
 
 
-def test_chave_pix_email_fora_do_site():
-    """Chave PIX (e-mail) retirada temporariamente. Ao recolocá-la, apague este teste."""
-    for arquivo in PAGINAS + ["script.js"]:
-        assert "pix.ituiutaba@" not in (RAIZ / arquivo).read_text(encoding="utf-8"), arquivo
+CHAVE_PIX = "pix.ituiutaba@adsjcampos.com.br"
+
+
+def test_chave_pix_na_home():
+    rodape_e_pix = (RAIZ / "index.html").read_text(encoding="utf-8")
+    assert '<code id="pixKey">%s</code>' % CHAVE_PIX in rodape_e_pix
+    assert 'id="copyPix"' in rodape_e_pix
 
 
 def test_lista_de_cultos_valida():
@@ -251,7 +254,8 @@ def test_cnpj_valido():
 def test_sem_email_generico_nem_mencao_a_outra_sede():
     """Programa exige e-mail com domínio próprio; o site fala só da igreja em Ituiutaba."""
     for arquivo in PAGINAS + ["script.js"]:
-        texto = (RAIZ / arquivo).read_text(encoding="utf-8").lower()
+        # a chave PIX é a única exceção (o e-mail dela é do domínio adsjcampos)
+        texto = (RAIZ / arquivo).read_text(encoding="utf-8").replace(CHAVE_PIX, "").lower()
         assert "@gmail." not in texto and "@hotmail." not in texto and "@outlook." not in texto, arquivo
         assert "são josé" not in texto and "sjcampos" not in texto, arquivo
 

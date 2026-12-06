@@ -300,3 +300,18 @@ def test_link_pular_aparece_ao_usar_teclado(abrir):
     page.keyboard.press("Tab")
     assert page.evaluate("document.activeElement.className") == "skip"
     page.wait_for_function("document.querySelector('.skip').getBoundingClientRect().top >= 0")
+
+
+
+# ---------- PIX ----------
+
+def test_botao_copiar_chave_pix(abrir):
+    page, problemas = abrir("index.html", "celular")
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    botao = page.locator("#copyPix")
+    botao.scroll_into_view_if_needed()
+    botao.click()
+    page.wait_for_function("document.getElementById('copyPix').classList.contains('copied')")
+    assert botao.locator(".copy-label").text_content() == "✓ Copiada!"
+    assert page.evaluate("navigator.clipboard.readText()") == "pix.ituiutaba@adsjcampos.com.br"
+    assert not problemas, "\n".join(problemas)

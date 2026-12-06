@@ -181,7 +181,7 @@ cite{display:block;margin-top:.9rem;font-family:var(--sans);font-style:normal;fo
 #copyPix:hover{background:var(--ember)}
 #copyPix:active{transform:scale(.97)}
 #copyPix.copied{background:#2f7d4f}
-.ok{display:block;margin-top:.5rem;font-size:.85rem;font-weight:600;color:var(--ember);min-height:1.2em}
+.ok{display:block;margin-top:.5rem;font-size:.85rem;font-weight:600;color:var(--ember-ink);min-height:1.2em}
 
 /* ============ Visite ============ */
 .visit{display:grid;grid-template-columns:1.5fr 1fr;gap:1.25rem}
