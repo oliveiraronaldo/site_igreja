@@ -254,3 +254,11 @@ def test_sem_email_generico_nem_mencao_a_outra_sede():
         texto = (RAIZ / arquivo).read_text(encoding="utf-8").lower()
         assert "@gmail." not in texto and "@hotmail." not in texto and "@outlook." not in texto, arquivo
         assert "são josé" not in texto and "sjcampos" not in texto, arquivo
+
+
+def test_ferramentas_de_desenvolvimento_fora_do_site():
+    """.vercelignore impede que testes e configurações do Claude Code sejam publicados."""
+    ignorados = (RAIZ / ".vercelignore").read_text(encoding="utf-8").split()
+    for pasta in [".claude", ".github", "tests"]:
+        assert pasta in ignorados, "%s precisa estar no .vercelignore" % pasta
+
