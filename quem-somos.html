@@ -6,7 +6,7 @@
     <title>Quem somos – Assembleia de Deus Missão, Ituiutaba</title>
     <meta name="description" content="Assembleia de Deus Missão em Ituiutaba, MG: a igreja de fé e amor, guiando almas à verdade do Evangelho de Jesus Cristo. Conheça nossa história e nossa missão." />
     <meta name="theme-color" content="#f3ece0" />
-    <link rel="icon" type="image/png" href="./assets/logo.png" />
+    <link rel="icon" type="image/png" href="./assets/icone.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -14,12 +14,13 @@
     <script>document.documentElement.classList.add("js");</script>
   </head>
   <body class="page-quem-somos">
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
     <div class="grain" aria-hidden="true"></div>
 
     <!-- ============ Cabeçalho (igual em todas as páginas) ============ -->
     <header id="topo">
       <a class="mark" href="./" aria-label="Início">
-        <span class="mark-logo"><img src="./assets/logo.png" alt="" /></span>
+        <span class="mark-logo"><img width="192" height="192" decoding="async" src="./assets/logo.webp" alt="" /></span>
         <span class="mark-text">AD <i>Missão</i></span>
       </a>
       <nav id="menu" aria-label="Principal">
@@ -32,13 +33,13 @@
         <a href="ministerios">Ministérios</a>
         <a href="congregacoes">Congregações</a>
       </nav>
-      <a class="live" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/live" target="_blank" rel="noopener">
-        <span class="live-dot"></span> Ao vivo
+      <a class="live" id="liveBtn" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/streams" target="_blank" rel="noopener">
+        <span class="live-dot" aria-hidden="true"></span> <span class="live-label">Assistir</span>
       </a>
       <button class="burger" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
     </header>
 
-    <main>
+    <main id="conteudo">
       <!-- ============ Topo da página ============ -->
       <section class="page-hero">
         <p class="tag"><span>✦</span> Quem somos</p>

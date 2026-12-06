@@ -197,10 +197,13 @@ def test_rodape_tem_email_de_contato(pagina):
     assert ">%s</a>" % EMAIL_CONTATO in rodape, "O e-mail deve aparecer escrito, não só no link"
 
 
-def test_chave_pix_email_fora_do_site():
-    """Chave PIX (e-mail) retirada temporariamente. Ao recolocá-la, apague este teste."""
-    for arquivo in PAGINAS + ["script.js"]:
-        assert "pix.ituiutaba@" not in (RAIZ / arquivo).read_text(encoding="utf-8"), arquivo
+CHAVE_PIX = "pix.ituiutaba@adsjcampos.com.br"
+
+
+def test_chave_pix_na_home():
+    rodape_e_pix = (RAIZ / "index.html").read_text(encoding="utf-8")
+    assert '<code id="pixKey">%s</code>' % CHAVE_PIX in rodape_e_pix
+    assert 'id="copyPix"' in rodape_e_pix
 
 
 def test_lista_de_cultos_valida():
@@ -251,6 +254,41 @@ def test_cnpj_valido():
 def test_sem_email_generico_nem_mencao_a_outra_sede():
     """Programa exige e-mail com domínio próprio; o site fala só da igreja em Ituiutaba."""
     for arquivo in PAGINAS + ["script.js"]:
-        texto = (RAIZ / arquivo).read_text(encoding="utf-8").lower()
+        # a chave PIX é a única exceção (o e-mail dela é do domínio adsjcampos)
+        texto = (RAIZ / arquivo).read_text(encoding="utf-8").replace(CHAVE_PIX, "").lower()
         assert "@gmail." not in texto and "@hotmail." not in texto and "@outlook." not in texto, arquivo
         assert "são josé" not in texto and "sjcampos" not in texto, arquivo
+
+
+def test_ferramentas_de_desenvolvimento_fora_do_site():
+    """.vercelignore impede que testes e configurações do Claude Code sejam publicados."""
+    ignorados = (RAIZ / ".vercelignore").read_text(encoding="utf-8").split()
+    for pasta in [".claude", ".github", "tests"]:
+        assert pasta in ignorados, "%s precisa estar no .vercelignore" % pasta
+
+
+
+# ---------- Desempenho e acessibilidade (melhorias visuais) ----------
+
+LIMITE_IMAGENS_KB = 600  # soma das imagens que cada página carrega
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_imagens_com_dimensoes_e_leves(pagina):
+    sem_dimensao, total = [], 0
+    for tag, a, _ in _ler(pagina).tags:
+        if tag != "img" or not a.get("src", "").startswith("./assets/"):
+            continue
+        if not (a.get("width") and a.get("height")):
+            sem_dimensao.append(a["src"])
+        total += (RAIZ / a["src"][2:]).stat().st_size
+    assert not sem_dimensao, "Imagens sem width/height (causam saltos no carregamento): %s" % sem_dimensao
+    assert total <= LIMITE_IMAGENS_KB * 1024, "Imagens da página somam %d KB (limite %d KB): otimize com tests/otimizar_imagens.py" % (total // 1024, LIMITE_IMAGENS_KB)
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_link_para_pular_ao_conteudo(pagina):
+    coletor = _ler(pagina)
+    assert "conteudo" in coletor.ids
+    primeiro_link = next(a for tag, a, _ in coletor.tags if tag == "a")
+    assert primeiro_link.get("href") == "#conteudo", "O primeiro link da página deve ser o de pular para o conteúdo"
