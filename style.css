@@ -454,9 +454,18 @@ nav a[aria-current="page"]{background:var(--ink);color:var(--cream)}
 .ev-cartoes.um .ev-card-txt{padding:clamp(1.25rem,4vw,2.5rem)}
 .ev-cartoes.um h3{font-size:clamp(2.2rem,4.4vw,3.4rem);margin:.9rem 0 .7rem}
 .ev-cartoes.um .ev-card-txt p{font-size:1.02rem}
-@media (max-width:640px){
-  .ev-cartoes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.9rem;scrollbar-width:none}
-  .ev-card{flex:0 0 82%;scroll-snap-align:start}
-  .ev-cartoes.um{display:grid}
-  .ev-cartoes.um .ev-card{grid-template-columns:1fr}
+.ev-pontos{display:none}
+/* Celular e tablet: carrossel para arrastar para o lado, com um pedaço do próximo cartão à vista */
+@media (max-width:900px){
+  .ev-cartoes,.ev-cartoes.um{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;gap:.9rem;scrollbar-width:none;
+    margin-inline:calc(var(--pad) * -1);padding:0 var(--pad) .4rem;scroll-padding-inline:var(--pad)}
+  .ev-cartoes::-webkit-scrollbar{display:none}
+  .ev-card{flex:0 0 min(80%,320px);scroll-snap-align:start}
+  .ev-cartoes.um .ev-card{display:flex;flex:0 0 100%;max-width:440px}
+  .ev-cartoes.um h3{font-size:2.2rem;margin:.6rem 0 .4rem}
+  .ev-pontos{display:flex;justify-content:center;margin-top:.4rem}
+  .ev-pontos[hidden]{display:none}
+  .ev-pontos button{width:28px;height:44px;border:0;background:none;cursor:pointer;position:relative}
+  .ev-pontos button::after{content:"";position:absolute;left:9px;top:17px;width:10px;height:10px;border-radius:50%;background:rgba(28,23,18,.22);transition:background .2s,transform .2s}
+  .ev-pontos button[aria-current="true"]::after{background:var(--ember);transform:scale(1.25)}
 }

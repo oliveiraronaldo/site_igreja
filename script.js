@@ -185,6 +185,31 @@ function desenharAgenda() {
       "<p>" + semana + ", " + diaTxt + " de " + MESES[+f[1] - 1] + " · " + e.hora + "<br />" + textoSeguro(e.local) + "</p>" +
       '<a href="' + agenda + '" target="_blank" rel="noopener">Salvar na agenda ↗</a></div></li>';
   }).join("");
+
+  // Pontinhos do carrossel (aparecem só no celular/tablet, pelo CSS, e só com 2 ou mais eventos)
+  var pontos = $("evPontos");
+  pontos.hidden = eventos.length < 2;
+  pontos.innerHTML = eventos.map(function (e, i) {
+    return '<button type="button" aria-label="Ver ' + textoSeguro(e.titulo) + '" data-i="' + i + '"></button>';
+  }).join("");
+  var cartoes = lista.children;
+  function marcar() {
+    var atual = 0, menor = Infinity, base = lista.getBoundingClientRect().left + (parseFloat(getComputedStyle(lista).paddingLeft) || 0);
+    for (var i = 0; i < cartoes.length; i++) {
+      var dist = Math.abs(cartoes[i].getBoundingClientRect().left - base);
+      if (dist < menor) { menor = dist; atual = i; }
+    }
+    Array.prototype.forEach.call(pontos.children, function (b, i) { b.setAttribute("aria-current", i === atual ? "true" : "false"); });
+  }
+  pontos.onclick = function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) return;
+    var alvo = cartoes[+b.dataset.i];
+    var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lista.scrollTo({ left: alvo.offsetLeft - cartoes[0].offsetLeft, behavior: suave ? "smooth" : "auto" });
+  };
+  lista.onscroll = marcar;
+  marcar();
 }
 if ($("evCartoes")) desenharAgenda();
 
