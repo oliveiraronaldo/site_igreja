@@ -381,3 +381,10 @@ def test_lista_de_eventos_valida():
         assert _existe_com_maiusculas_exatas(arquivo), "Arte não encontrada: %s" % arquivo
         assert (RAIZ / arquivo).stat().st_size <= 250 * 1024, "Arte de %s pesada demais (limite 250 KB)" % nome
         assert len(e["alt"]) >= 30, "Descreva a arte de %s no alt (data, hora e local)" % nome
+
+
+def test_agenda_se_chama_proximos_eventos():
+    # "Próximos eventos" separa os eventos especiais da programação semanal dos cultos
+    html = (RAIZ / "index.html").read_text(encoding="utf-8")
+    secao = re.search(r'<section class="sec" id="agenda".*?</section>', html, re.S).group(0)
+    assert "<h2>Próximos<br /><em>eventos</em></h2>" in secao
