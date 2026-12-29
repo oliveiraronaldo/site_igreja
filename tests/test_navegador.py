@@ -443,3 +443,26 @@ def test_agenda_um_evento_sem_pontinhos_no_celular(abrir):
     assert page.locator("#evCartoes .ev-card").count() == 1
     assert page.locator("#evPontos").is_hidden()
     assert page.evaluate("document.documentElement.scrollWidth") <= TELAS["celular"]["width"]
+
+
+@pytest.mark.parametrize(
+    "data, ate, texto, datas_agenda",
+    [
+        # evento de um dia: 2 horas na agenda
+        ("2099-03-10", None, "10 de março · 19:30", "20990310T193000/20990310T213000"),
+        # vários dias no mesmo mês
+        ("2099-02-13", "2099-02-14", "13–14 de fevereiro · 19:30", "20990213T193000/20990214T213000"),
+        # vira o mês (e o ano): mostra os dois meses e a agenda vai até o último dia
+        ("2099-12-30", "2100-01-02", "30 de dezembro a 2 de janeiro · 19:30", "20991230T193000/21000102T213000"),
+    ],
+)
+def test_agenda_datas_de_eventos_de_varios_dias(abrir, data, ate, texto, datas_agenda):
+    evento = {"titulo": "Evento de teste", "data": data, "hora": "19:30", "local": "Templo sede", "arte": ARTE,
+              "alt": "Arte de exemplo de um evento, só para o teste das datas"}
+    if ate:
+        evento["ate"] = ate
+    page, problemas = abrir("index.html", "computador", eventos=[evento])
+    cartao = page.locator("#evCartoes .ev-card")
+    assert texto in cartao.text_content()
+    assert "dates=" + datas_agenda in cartao.locator("a", has_text="Salvar na agenda").get_attribute("href")
+    assert not problemas, "\n".join(problemas)

@@ -172,15 +172,18 @@ function desenharAgenda() {
     var semana = DIAS[new Date(e.data + "T12:00:00Z").getUTCDay()].replace("-feira", "");
     var faltam = Math.round((Date.parse(e.data + "T12:00:00Z") - Date.parse(dia + "T12:00:00Z")) / 864e5);
     var quando = faltam <= 0 ? (faltam < 0 ? "Acontecendo" : "É hoje") : faltam === 1 ? "Amanhã" : "Faltam " + faltam + " dias";
-    var diaTxt = +d[2] + (e.ate ? "–" + +f[2] : "");
+    // Data por extenso: "31 de dezembro", "13–14 de fevereiro" ou, se vira o mês, "30 de dezembro a 2 de janeiro"
+    var diaTxt = d[1] !== f[1] || d[0] !== f[0]
+      ? +d[2] + " de " + MESES[+d[1] - 1] + " a " + +f[2] + " de " + MESES[+f[1] - 1]
+      : +d[2] + (e.ate ? "–" + +f[2] : "") + " de " + MESES[+f[1] - 1];
     var inicio = e.data.replace(/-/g, "") + "T" + e.hora.replace(":", "") + "00";
-    var h2 = Math.min(+e.hora.slice(0, 2) + 2, 23), fim = e.data.replace(/-/g, "") + "T" + ("0" + h2).slice(-2) + (h2 === 23 && +e.hora.slice(0, 2) > 21 ? "59" : e.hora.slice(3)) + "00";
+    var h2 = Math.min(+e.hora.slice(0, 2) + 2, 23), fim = (e.ate || e.data).replace(/-/g, "") + "T" + ("0" + h2).slice(-2) + (h2 === 23 && +e.hora.slice(0, 2) > 21 ? "59" : e.hora.slice(3)) + "00";
     var agenda = "https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Sao_Paulo&text=" + encodeURIComponent(e.titulo) +
       "&dates=" + inicio + "/" + fim + "&location=" + encodeURIComponent(e.local + ", Ituiutaba - MG");
     return '<li class="ev-card">' +
       '<div class="ev-art"><img src="' + textoSeguro(e.arte) + '" alt="' + textoSeguro(e.alt) + '" width="1080" height="1350" loading="lazy" decoding="async" /></div>' +
       '<div class="ev-body">' +
-        '<div class="ev-when"><span>' + semana + ", " + diaTxt + " de " + MESES[+f[1] - 1] + " · " + e.hora + '</span><span class="ev-falta">' + quando + "</span></div>" +
+        '<div class="ev-when"><span>' + semana + ", " + diaTxt + " · " + e.hora + '</span><span class="ev-falta">' + quando + "</span></div>" +
         "<h3>" + textoSeguro(e.titulo) + "</h3>" +
         '<p class="ev-local">' + textoSeguro(e.local) + "</p>" +
         (e.texto ? '<p class="ev-txt">' + textoSeguro(e.texto) + "</p>" : "") +
