@@ -394,9 +394,13 @@ def test_agenda_se_chama_proximos_eventos():
 
 @pytest.mark.parametrize("pagina", PAGINAS)
 def test_pagina_avisa_que_e_escura(pagina):
-    """Sem este aviso, navegadores de celular com modo escuro (ex.: Samsung Internet)
-    escurecem o site de novo: botões brancos ficam pretos e as fotos, apagadas."""
+    """Sem este aviso, navegadores de celular com modo escuro escurecem o site de novo:
+    botões brancos ficam pretos e as fotos, apagadas. Usa só "dark" (sem "only"),
+    o valor que todos os navegadores entendem."""
     texto = (RAIZ / pagina).read_text(encoding="utf-8")
-    assert '<meta name="color-scheme" content="dark only" />' in texto
+    assert '<meta name="color-scheme" content="dark" />' in texto
     css = (RAIZ / "style.css").read_text(encoding="utf-8")
-    assert "color-scheme:dark only" in css.replace(" ", "").replace("color-scheme:darkonly", "color-scheme:dark only")
+    raiz = css.split(":root{", 1)[1].split("}", 1)[0]
+    assert "color-scheme:dark;" in raiz
+    bloco = re.search(r"@media \(prefers-color-scheme:dark\)\{(.*?)\n\}", css, re.S)
+    assert bloco and "color-scheme:dark" in bloco.group(1), "Falta o bloco de estilos para o modo escuro"

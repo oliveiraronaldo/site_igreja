@@ -24,8 +24,8 @@
   --ease:cubic-bezier(.22,1,.36,1);
   --pad:clamp(1.15rem,4.5vw,3rem);
   --max:1240px;
-  /* o site já é escuro: pede ao navegador do celular que não escureça de novo por conta própria */
-  color-scheme:dark only;
+  /* o site já é escuro: avisa o navegador para não escurecer de novo por conta própria */
+  color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -307,9 +307,13 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
 .cg-panel.swap .cg-info{animation:troca .5s var(--ease)}
 @keyframes troca{from{opacity:0;transform:translateY(10px)}}
 
-/* O site tem só o tema escuro. Este bloco avisa os navegadores de celular que escurecem
-   páginas claras por conta própria (ex.: Samsung Internet) que aqui não é preciso. */
-@media (prefers-color-scheme:dark){:root{color-scheme:dark only}}
+/* O site tem só o tema escuro. Alguns navegadores de celular (ex.: Samsung Internet com
+   "Usar tema escuro do site") só deixam de escurecer a página por conta própria quando ela
+   tem estilos próprios para o modo escuro; por isso o mesmo tema também fica neste bloco. */
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#0b0710;--text:#f7f3fb}
+  body{background:var(--bg);color:var(--text)}
+}
 
 /* ---------- Movimento (desligado com "reduzir movimento") ---------- */
 @media (prefers-reduced-motion:no-preference){
