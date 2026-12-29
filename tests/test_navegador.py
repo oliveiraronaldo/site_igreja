@@ -218,6 +218,19 @@ def test_proximo_culto(abrir, agora, rotulo, nome, quando, falta):
     assert not problemas, "\n".join(problemas)
 
 
+@pytest.mark.parametrize("tela, dias", [
+    ("celular", ["Domingo", "Segunda", "Terça", "Quinta"]),
+    ("celular-pequeno", ["Domingo", "Segunda", "Terça", "Quinta"]),
+    ("computador", ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]),
+])
+def test_semana_no_celular_so_dias_com_culto(abrir, tela, dias):
+    """No celular, os dias sem culto ficam escondidos; no computador a semana aparece inteira."""
+    page, _ = abrir("index.html", tela)
+    visiveis = page.locator("#board .wd").evaluate_all(
+        "cols => cols.filter(c => c.getClientRects().length).map(c => c.querySelector('.wd-name').firstChild.textContent.trim())")
+    assert visiveis == dias
+
+
 def test_semana_em_barras_pela_quantidade_de_cultos(abrir):
     """No computador cada dia é uma barra: o domingo (3 cultos) é mais alto que a segunda (1) e que a quarta (sem culto)."""
     page, _ = abrir("index.html", "computador")
