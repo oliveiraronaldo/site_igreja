@@ -385,8 +385,8 @@ nav a[aria-current="page"]{background:var(--ink);color:var(--cream)}
   .wd:nth-child(4n){border-right:0}
 }
 @media (max-width:900px){
-  nav{position:fixed;top:calc(100% + .6rem);left:0;right:0;flex-direction:column;gap:.2rem;padding:.7rem;border-radius:24px;background:var(--paper);border:1px solid var(--line);box-shadow:0 20px 40px -20px rgba(28,23,18,.4);opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .25s,transform .3s var(--ease);position:absolute}
-  nav.open{opacity:1;transform:none;pointer-events:auto}
+  nav{position:fixed;top:calc(100% + .6rem);left:0;right:0;flex-direction:column;gap:.2rem;padding:.7rem;border-radius:24px;background:var(--paper);border:1px solid var(--line);box-shadow:0 20px 40px -20px rgba(28,23,18,.4);opacity:0;visibility:hidden;transform:translateY(-10px);pointer-events:none;transition:opacity .25s,transform .3s var(--ease),visibility 0s .3s;position:absolute}
+  nav.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
   nav a{padding:.9rem 1.1rem;font-size:1rem}
   .live{margin-left:auto}
   .burger{display:block}

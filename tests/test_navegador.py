@@ -109,6 +109,29 @@ def test_menu_celular_abre_e_fecha(abrir, pagina):
 
 
 @pytest.mark.parametrize("pagina", PAGINAS)
+def test_menu_celular_fechado_fora_do_teclado(abrir, pagina):
+    """Fechado, o menu não pode receber o foco nem ser lido pelo leitor de tela."""
+    page, problemas = abrir(pagina, "celular")
+    foco_no_menu = "document.getElementById('menu').contains(document.activeElement)"
+    visibilidade = "getComputedStyle(document.getElementById('menu')).visibility"
+    assert page.evaluate(visibilidade) == "hidden", "Menu fechado deve ficar escondido (visibility: hidden)"
+    # Pular para o conteúdo, logo, Assistir e botão do menu: o Tab não pode entrar nos links escondidos
+    for _ in range(4):
+        page.keyboard.press("Tab")
+        assert not page.evaluate(foco_no_menu), "Com o menu fechado, o Tab entrou nos links escondidos"
+
+    page.locator("#menuBtn").click()
+    page.wait_for_function(visibilidade + " === 'visible'")
+    page.locator("#menu a").first.focus()
+    assert page.evaluate(foco_no_menu), "Com o menu aberto, os links devem receber o foco"
+
+    page.keyboard.press("Escape")
+    page.wait_for_function(visibilidade + " === 'hidden'")
+    assert page.evaluate("document.activeElement.id") == "menuBtn", "Esc deve devolver o foco ao botão do menu"
+    assert not problemas, "\n".join(problemas)
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
 def test_menu_computador_visivel_sem_hamburguer(abrir, pagina):
     page, _ = abrir(pagina, "computador")
     assert not page.locator("#menuBtn").is_visible()
