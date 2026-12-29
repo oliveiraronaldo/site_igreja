@@ -338,3 +338,38 @@ def test_botao_copiar_chave_pix(abrir):
     assert botao.locator(".copy-label").text_content() == "✓ Copiada!"
     assert page.evaluate("navigator.clipboard.readText()") == "pix.ituiutaba@adsjcampos.com.br"
     assert not problemas, "\n".join(problemas)
+
+
+# ---------- Agenda de eventos (home) ----------
+
+from test_estatico import eventos_do_script
+
+
+@pytest.mark.parametrize("tela", ["celular", "computador"])
+@pytest.mark.parametrize("evento", eventos_do_script(), ids=lambda e: e["titulo"])
+def test_agenda_mostra_evento_e_esconde_depois(abrir, evento, tela):
+    inicio = datetime.date.fromisoformat(evento["data"])
+    fim = datetime.date.fromisoformat(evento.get("ate") or evento["data"])
+    vespera = datetime.datetime.combine(inicio - datetime.timedelta(days=1), datetime.time(12, 0), tzinfo=FUSO)
+    page, problemas = abrir("index.html", tela, agora=vespera)
+    agenda = page.locator("#agenda")
+    assert agenda.is_visible()
+    cartao = page.locator("#evCartoes .ev-card", has_text=evento["titulo"])
+    assert cartao.count() == 1
+    assert cartao.locator(".ev-falta").text_content() == "Amanhã"
+    assert cartao.locator("img").get_attribute("alt") == evento["alt"]
+    cartao.scroll_into_view_if_needed()
+    assert cartao.locator("img").evaluate("i => i.complete && i.naturalWidth > 0")
+    assert not problemas, "\n".join(problemas)
+
+    depois = datetime.datetime.combine(fim + datetime.timedelta(days=1), datetime.time(0, 1), tzinfo=FUSO)
+    page, _ = abrir("index.html", tela, agora=depois)
+    assert page.locator("#evCartoes .ev-card", has_text=evento["titulo"]).count() == 0
+
+
+def test_agenda_some_sem_eventos(abrir):
+    ultimo = max(datetime.date.fromisoformat(e.get("ate") or e["data"]) for e in eventos_do_script())
+    depois = datetime.datetime.combine(ultimo + datetime.timedelta(days=1), datetime.time(9, 0), tzinfo=FUSO)
+    page, problemas = abrir("index.html", agora=depois)
+    assert page.locator("#agenda").is_hidden()
+    assert not problemas, "\n".join(problemas)

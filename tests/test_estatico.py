@@ -353,3 +353,31 @@ def test_dados_da_igreja_para_o_google():
     assert dados["address"]["addressLocality"] == "Ituiutaba"
     assert dados["address"]["streetAddress"].strip()
     assert dados["email"] == EMAIL_CONTATO
+
+
+# ---------- Agenda de eventos (home) ----------
+
+def eventos_do_script():
+    js = (RAIZ / "script.js").read_text(encoding="utf-8")
+    bloco = re.search(r"var EVENTOS = \[(.*?)\n\];", js, re.S).group(1)
+    eventos = []
+    for item in re.findall(r"\{(.*?)\}", bloco, re.S):
+        eventos.append(dict(re.findall(r'(\w+):\s*"([^"]*)"', item)))
+    return eventos
+
+
+def test_lista_de_eventos_valida():
+    import datetime
+    for e in eventos_do_script():
+        nome = e.get("titulo", "?")
+        for campo in ("titulo", "data", "hora", "local", "arte", "alt"):
+            assert e.get(campo, "").strip(), "Evento %s sem %s" % (nome, campo)
+        inicio = datetime.date.fromisoformat(e["data"])
+        if e.get("ate"):
+            assert datetime.date.fromisoformat(e["ate"]) >= inicio, "Evento %s termina antes de começar" % nome
+        assert re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", e["hora"]), "Horário inválido em %s" % nome
+        assert e["arte"].startswith("./assets/eventos/"), "Arte de %s fora de assets/eventos" % nome
+        arquivo = e["arte"][2:]
+        assert _existe_com_maiusculas_exatas(arquivo), "Arte não encontrada: %s" % arquivo
+        assert (RAIZ / arquivo).stat().st_size <= 250 * 1024, "Arte de %s pesada demais (limite 250 KB)" % nome
+        assert len(e["alt"]) >= 30, "Descreva a arte de %s no alt (data, hora e local)" % nome

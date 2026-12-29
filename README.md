@@ -119,6 +119,14 @@ var CULTOS = [
 
 Se um culto for adicionado em um dia que ainda não aparece no quadro (hoje: domingo, segunda, terça e quinta), inclua o número do dia também na lista `[0,1,2,4].forEach(...)`.
 
+### Agenda de eventos (home)
+
+No `script.js`, edite a lista `EVENTOS` e coloque a arte em `assets/eventos/`
+(post do Instagram, de preferência 1080 × 1350, em `.webp` e com menos de 250 KB).
+Cada evento tem `titulo`, `data` (AAAA-MM-DD), `ate` (opcional, último dia), `hora`,
+`local`, `arte` e `alt` (o que a arte diz: data, hora e local). O evento some sozinho
+depois do último dia, pelo horário de Brasília; sem eventos, a seção inteira some.
+
 ### Ministérios
 
 Cada ministério é um bloco `<div><i></i><h3>…</h3><p>…</p></div>` dentro da seção `#ministerios`.
