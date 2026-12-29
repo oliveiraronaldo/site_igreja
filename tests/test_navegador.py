@@ -561,3 +561,36 @@ def test_um_evento_centralizado_no_celular(abrir, tela):
     assert abs(esquerda - direita) <= 2, "Cartão fora do centro: %.0fpx à esquerda e %.0fpx à direita" % (esquerda, direita)
     assert caixa["width"] >= largura * 0.85, "Com um evento só, o cartão ocupa a largura da tela"
     assert not problemas, "\n".join(problemas)
+
+
+ICONE_JS = """img => {
+  const c = document.createElement('canvas'), n = 192;
+  c.width = c.height = n;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n).data;
+  let x0 = n, y0 = n, x1 = 0, y1 = 0, longe = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 4;
+    if (d[i + 3] > 128 && d[i] > 150 && d[i + 1] > 150 && d[i + 2] > 150) {
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      longe = Math.max(longe, Math.hypot(x + .5 - n / 2, y + .5 - n / 2));
+    }
+  }
+  return {dx: (x0 + x1 + 1) / 2 - n / 2, dy: (y0 + y1 + 1) / 2 - n / 2, raio: longe / (n / 2),
+          redondo: getComputedStyle(img).borderRadius};
+}"""
+
+
+@pytest.mark.parametrize("pagina", ["index.html", "quem-somos.html"])
+@pytest.mark.parametrize("tela", ["celular", "computador"])
+def test_icone_do_topo_centralizado_e_inteiro(abrir, pagina, tela):
+    page, _ = abrir(pagina, tela)
+    img = page.locator("header .mark img")
+    img.evaluate("i => i.complete || new Promise(r => i.onload = r)")
+    m = img.evaluate(ICONE_JS)
+    assert m["redondo"] == "50%"
+    # a folha fica no meio do círculo (até 4% do lado de diferença)
+    assert abs(m["dx"]) <= 8 and abs(m["dy"]) <= 8, m
+    # e nenhuma parte branca encosta na borda redonda, que corta o que passa dela
+    assert m["raio"] <= 0.9, m
