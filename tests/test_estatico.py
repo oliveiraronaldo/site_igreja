@@ -292,3 +292,64 @@ def test_link_para_pular_ao_conteudo(pagina):
     assert "conteudo" in coletor.ids
     primeiro_link = next(a for tag, a, _ in coletor.tags if tag == "a")
     assert primeiro_link.get("href") == "#conteudo", "O primeiro link da página deve ser o de pular para o conteúdo"
+
+
+def test_vercel_envia_cabecalhos_de_seguranca():
+    """Impede que outro site mostre o nosso (com a chave PIX) dentro dele e reforça o navegador."""
+    config = json.loads((RAIZ / "vercel.json").read_text(encoding="utf-8"))
+    regra = next((r for r in config.get("headers", []) if r.get("source") == "/(.*)"), None)
+    assert regra, "Falta no vercel.json a regra de cabeçalhos para todas as páginas"
+    cab = {h["key"].lower(): h["value"] for h in regra["headers"]}
+    assert "frame-ancestors 'none'" in cab.get("content-security-policy", "")
+    assert cab.get("x-frame-options") == "DENY"
+    assert cab.get("x-content-type-options") == "nosniff"
+    assert cab.get("referrer-policy") == "strict-origin-when-cross-origin"
+
+
+# ---------- Prévia do link (WhatsApp, Facebook) e Google ----------
+SITE = "https://www.assembleiadedeusituiutaba.com/"
+
+
+def _previa(pagina):
+    tags = _ler(pagina).tags
+    metas = {a.get("property") or a.get("name"): a.get("content") for t, a, _ in tags if t == "meta"}
+    canonical = next((a.get("href") for t, a, _ in tags if t == "link" and a.get("rel") == "canonical"), None)
+    return metas, canonical
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_previa_de_compartilhamento(pagina):
+    """WhatsApp, Facebook e Google montam a prévia do link com estas tags."""
+    metas, canonical = _previa(pagina)
+    esperado = SITE + ENDERECO[pagina]
+    assert canonical == esperado, "Endereço principal errado em %s: %s" % (pagina, canonical)
+    assert metas.get("og:url") == esperado
+    for chave in ["og:title", "og:description", "og:image", "og:image:alt", "twitter:card"]:
+        assert metas.get(chave), "Falta %s em %s" % (chave, pagina)
+    imagem = metas["og:image"]
+    assert imagem.startswith(SITE + "assets/"), "og:image precisa do endereço completo"
+    assert (RAIZ / imagem[len(SITE):]).is_file(), "Imagem de compartilhamento não existe: %s" % imagem
+
+
+def test_imagem_de_compartilhamento_leve():
+    """O WhatsApp ignora imagens grandes demais na prévia."""
+    assert (RAIZ / "assets" / "compartilhar.jpg").stat().st_size <= 300 * 1024
+
+
+def test_sitemap_e_robots():
+    sitemap = (RAIZ / "sitemap.xml").read_text(encoding="utf-8")
+    assert sorted(re.findall(r"<loc>(.*?)</loc>", sitemap)) == sorted(SITE + ENDERECO[p] for p in PAGINAS)
+    robots = (RAIZ / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap: %ssitemap.xml" % SITE in robots
+    assert not re.search(r"^Disallow:\s*/\s*$", robots, re.M), "robots.txt bloqueia o site inteiro"
+
+
+def test_dados_da_igreja_para_o_google():
+    home = (RAIZ / "index.html").read_text(encoding="utf-8")
+    bloco = re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)
+    assert bloco, "Falta o bloco de dados da igreja na home"
+    dados = json.loads(bloco.group(1))
+    assert dados["@type"] == "Church"
+    assert dados["address"]["addressLocality"] == "Ituiutaba"
+    assert dados["address"]["streetAddress"].strip()
+    assert dados["email"] == EMAIL_CONTATO

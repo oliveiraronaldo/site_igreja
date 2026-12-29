@@ -263,7 +263,13 @@ btn.addEventListener("click", function () {
   btn.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
 });
 menu.addEventListener("click", function (e) { if (e.target.closest("a")) fecharMenu(); });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecharMenu(); });
+// Esc fecha o menu; se o foco estava num link do menu, ele volta para o botão
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape" || !menu.classList.contains("open")) return;
+  var focoNoMenu = menu.contains(document.activeElement);
+  fecharMenu();
+  if (focoNoMenu) btn.focus();
+});
 document.addEventListener("click", function (e) { if (!header.contains(e.target)) fecharMenu(); });
 
 window.addEventListener("scroll", function () {
