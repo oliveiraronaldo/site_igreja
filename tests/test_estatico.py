@@ -387,4 +387,4 @@ def test_agenda_se_chama_proximos_eventos():
     # "Próximos eventos" separa os eventos especiais da programação semanal dos cultos
     html = (RAIZ / "index.html").read_text(encoding="utf-8")
     secao = re.search(r'<section class="sec" id="agenda".*?</section>', html, re.S).group(0)
-    assert "<h2>Próximos<br /><em>eventos</em></h2>" in secao
+    assert "<h2>Próximos eventos</h2>" in secao

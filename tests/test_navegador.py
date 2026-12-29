@@ -218,6 +218,13 @@ def test_proximo_culto(abrir, agora, rotulo, nome, quando, falta):
     assert not problemas, "\n".join(problemas)
 
 
+def test_semana_em_barras_pela_quantidade_de_cultos(abrir):
+    """No computador cada dia é uma barra: o domingo (3 cultos) é mais alto que a segunda (1) e que a quarta (sem culto)."""
+    page, _ = abrir("index.html", "computador")
+    alturas = page.locator("#board .wd").evaluate_all("cols => cols.map(c => c.getBoundingClientRect().height)")
+    assert alturas[0] > alturas[1] > alturas[3], alturas
+
+
 def test_ano_no_rodape(abrir):
     page, _ = abrir("index.html", agora=datetime.datetime(2027, 3, 1, 12, 0, tzinfo=FUSO))
     assert page.locator("#year").text_content().strip() == "2027"
@@ -413,11 +420,21 @@ def test_agenda_vira_carrossel_no_celular(abrir):
     assert not problemas, "\n".join(problemas)
 
 
-def test_agenda_em_grade_no_computador(abrir):
+def test_agenda_carrossel_no_computador(abrir):
+    """No computador aparecem dois cartões por vez, com setas para passar."""
     page, problemas = abrir("index.html", "computador", eventos=EVENTOS_DE_EXEMPLO)
-    topos = page.locator("#evCartoes").evaluate("l => [...l.children].map(c => c.offsetTop)")
-    assert topos[0] == topos[1] == topos[2], "No computador os cartões ficam em grade: %s" % topos
-    assert page.locator("#evPontos").is_hidden()
+    lista = page.locator("#evCartoes")
+    lista.scroll_into_view_if_needed()
+    topos = lista.evaluate("l => [...l.children].map(c => c.offsetTop)")
+    assert len(set(topos)) == 1, "Os cartões deveriam ficar lado a lado: %s" % topos
+    visiveis = lista.evaluate("l => [...l.children].filter(c => { const r = c.getBoundingClientRect(), b = l.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; }).length")
+    assert visiveis == 2, "Deveriam aparecer 2 cartões inteiros, apareceram %d" % visiveis
+    anterior, proximo = page.locator("#evAnterior"), page.locator("#evProximo")
+    assert proximo.is_visible() and anterior.is_disabled()
+    assert page.locator("#evConta").text_content() == "1 de 4"
+    proximo.click()
+    page.wait_for_function("document.getElementById('evCartoes').scrollLeft > 0")
+    page.wait_for_function("!document.getElementById('evAnterior').disabled")
     assert not problemas, "\n".join(problemas)
 
 

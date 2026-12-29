@@ -98,17 +98,18 @@ function $(id) { return document.getElementById(id); }
   for (var d = 0; d < 7; d++) {
     var itens = CULTOS.filter(function (c) { return c.d === d; });
     var col = document.createElement("article");
-    col.className = "wd rv" + (itens.length ? "" : " empty") + (d === hoje.getDay() ? " today" : "");
-    col.style.setProperty("--d", d * 0.06 + "s");
+    col.className = "wd" + (itens.length ? "" : " empty") + (d === hoje.getDay() ? " today" : "");
+    // cada dia é uma barra: quanto mais cultos, mais alta (--q); --i escalona a animação
+    col.style.setProperty("--q", itens.length);
+    col.style.setProperty("--i", d);
     col.setAttribute("aria-label", DIAS[d] + (itens.length ? "" : ": sem culto"));
     col.innerHTML =
       '<span class="wd-name">' + DIAS[d].replace("-feira", "") + '<span class="today-tag">Hoje</span></span>' +
-      '<span class="wd-big" aria-hidden="true">' + CURTO[d] + "</span>" +
       (itens.length
         ? "<ul>" + itens.map(function (c) {
             return '<li><time datetime="' + c.h + '">' + c.h + "</time><span>" + c.n + "</span></li>";
           }).join("") + "</ul>"
-        : "");
+        : '<span class="wd-none" aria-hidden="true">Sem culto</span>');
     board.appendChild(col);
   }
 })();
@@ -118,19 +119,18 @@ function atualizarProximo() {
   if (!$("nextName")) return;
   var agora = new Date();
   var minAgora = agora.getHours() * 60 + agora.getMinutes();
-  var melhor = null, menor = Infinity, idx = 0;
+  var melhor = null, menor = Infinity;
   CULTOS.forEach(function (c, i) {
     var p = c.h.split(":"), min = +p[0] * 60 + +p[1];
     var dif = ((c.d - agora.getDay() + 7) % 7) * 1440 + min - minAgora;
     if (dif < 0) dif += 7 * 1440;
-    if (dif < menor) { menor = dif; melhor = c; idx = i; }
+    if (dif < menor) { menor = dif; melhor = c; }
   });
   if (!melhor) return;
   var hojeMesmo = melhor.d === agora.getDay() && menor < 1440;
   var amanha = !hojeMesmo && melhor.d === (agora.getDay() + 1) % 7 && menor < 2880;
 
   $("nextLabel").textContent = hojeMesmo ? "Hoje" : "Próximo culto";
-  $("nextNo").textContent = ("0" + (idx + 1)).slice(-2);
   $("nextName").textContent = melhor.n;
   $("nextWhen").textContent = (hojeMesmo ? "Hoje" : amanha ? "Amanhã" : DIAS[melhor.d]) + " · " + melhor.h;
 
@@ -178,40 +178,76 @@ function desenharAgenda() {
     var agenda = "https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Sao_Paulo&text=" + encodeURIComponent(e.titulo) +
       "&dates=" + inicio + "/" + fim + "&location=" + encodeURIComponent(e.local + ", Ituiutaba - MG");
     return '<li class="ev-card">' +
-      '<div class="ev-card-arte"><img src="' + textoSeguro(e.arte) + '" alt="' + textoSeguro(e.alt) + '" width="1080" height="1350" loading="lazy" decoding="async" />' +
-      '<span class="ev-selo" aria-hidden="true"><b>' + diaTxt + "</b>" + MESES[+f[1] - 1].slice(0, 3) + "</span></div>" +
-      '<div class="ev-card-txt"><span class="ev-falta">' + quando + "</span>" +
-      "<h3>" + textoSeguro(e.titulo) + "</h3>" +
-      "<p>" + semana + ", " + diaTxt + " de " + MESES[+f[1] - 1] + " · " + e.hora + "<br />" + textoSeguro(e.local) + "</p>" +
-      '<a href="' + agenda + '" target="_blank" rel="noopener">Salvar na agenda ↗</a></div></li>';
+      '<div class="ev-art"><img src="' + textoSeguro(e.arte) + '" alt="' + textoSeguro(e.alt) + '" width="1080" height="1350" loading="lazy" decoding="async" /></div>' +
+      '<div class="ev-body">' +
+        '<div class="ev-when"><span>' + semana + ", " + diaTxt + " de " + MESES[+f[1] - 1] + " · " + e.hora + '</span><span class="ev-falta">' + quando + "</span></div>" +
+        "<h3>" + textoSeguro(e.titulo) + "</h3>" +
+        '<p class="ev-local">' + textoSeguro(e.local) + "</p>" +
+        (e.texto ? '<p class="ev-txt">' + textoSeguro(e.texto) + "</p>" : "") +
+        '<div class="ev-acts"><a class="btn main" href="' + agenda + '" target="_blank" rel="noopener">Salvar na agenda</a></div>' +
+      "</div></li>";
   }).join("");
+  carrossel(lista, eventos);
+}
 
-  // Pontinhos do carrossel (aparecem só no celular/tablet, pelo CSS, e só com 2 ou mais eventos)
-  var pontos = $("evPontos");
-  pontos.hidden = eventos.length < 2;
+// Carrossel dos eventos: arrasta para o lado; bolinhas, contador e setas (no computador)
+function carrossel(lista, eventos) {
+  var nav = $("evNav"), pontos = $("evPontos"), cartoes = lista.children, atual = 0;
   pontos.innerHTML = eventos.map(function (e, i) {
     return '<button type="button" aria-label="Ver ' + textoSeguro(e.titulo) + '" data-i="' + i + '"></button>';
   }).join("");
-  var cartoes = lista.children;
+  function inicioDe(i) { return cartoes[i].offsetLeft - cartoes[0].offsetLeft; }
+  function ir(i) {
+    i = Math.max(0, Math.min(cartoes.length - 1, i));
+    var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lista.scrollTo({ left: inicioDe(i), behavior: suave ? "smooth" : "auto" });
+  }
   function marcar() {
-    var atual = 0, menor = Infinity, base = lista.getBoundingClientRect().left + (parseFloat(getComputedStyle(lista).paddingLeft) || 0);
+    var menor = Infinity;
     for (var i = 0; i < cartoes.length; i++) {
-      var dist = Math.abs(cartoes[i].getBoundingClientRect().left - base);
+      var dist = Math.abs(inicioDe(i) - lista.scrollLeft);
       if (dist < menor) { menor = dist; atual = i; }
     }
+    // no fim da fila, o último cartão visível conta como o atual
+    if (lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 4) atual = Math.max(atual, cartoes.length - 1);
     Array.prototype.forEach.call(pontos.children, function (b, i) { b.setAttribute("aria-current", i === atual ? "true" : "false"); });
+    $("evConta").textContent = (atual + 1) + " de " + cartoes.length;
+    $("evAnterior").disabled = lista.scrollLeft < 4;
+    $("evProximo").disabled = lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 4;
   }
-  pontos.onclick = function (ev) {
-    var b = ev.target.closest("button");
-    if (!b) return;
-    var alvo = cartoes[+b.dataset.i];
-    var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    lista.scrollTo({ left: alvo.offsetLeft - cartoes[0].offsetLeft, behavior: suave ? "smooth" : "auto" });
+  // os controles só aparecem quando há cartões fora da tela
+  function conferir() { nav.hidden = lista.scrollWidth <= lista.clientWidth + 4; marcar(); }
+  pontos.onclick = function (ev) { var b = ev.target.closest("button"); if (b) ir(+b.dataset.i); };
+  $("evAnterior").onclick = function () { ir(atual - 1); };
+  $("evProximo").onclick = function () { ir(atual + 1); };
+  lista.onkeydown = function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); ir(atual + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); ir(atual - 1); }
   };
-  lista.onscroll = marcar;
-  marcar();
+  var espera;
+  lista.onscroll = function () { clearTimeout(espera); espera = setTimeout(marcar, 50); };
+  if ("ResizeObserver" in window) new ResizeObserver(conferir).observe(lista);
+  conferir();
 }
 if ($("evCartoes")) desenharAgenda();
+
+// ---------- Fachada vista através das barras em degraus (home) ----------
+(function () {
+  var caixa = document.querySelector(".facade .steps");
+  if (!caixa) return;
+  var L = 1031, A = 577, barras = caixa.querySelectorAll("i");  // tamanho de assets/fachada.webp
+  function fatiar() {
+    var cw = caixa.clientWidth, ch = caixa.clientHeight, k = Math.max(cw / L, ch / A), bw = L * k, bh = A * k;
+    barras.forEach(function (b) {
+      var topo = (ch - b.offsetHeight) / 2;
+      b.style.backgroundImage = "url(./assets/fachada.webp)";
+      b.style.backgroundSize = bw + "px " + bh + "px";
+      b.style.backgroundPosition = ((cw - bw) / 2 - b.offsetLeft) + "px " + ((ch - bh) / 2 - topo) + "px";
+    });
+  }
+  fatiar();
+  if ("ResizeObserver" in window) new ResizeObserver(fatiar).observe(caixa);
+})();
 
 // ---------- Botão de transmissão (todas as páginas) ----------
 // Fora do horário: "Assistir" (vídeos do canal). Dos 10 min antes do início
@@ -264,7 +300,7 @@ if ($("liveBtn")) {
     aba.id = "cg-" + c.id;
     aba.setAttribute("role", "tab");
     aba.setAttribute("aria-controls", "cgPanel");
-    aba.innerHTML = '<span class="cg-no">' + ("0" + (i + 1)).slice(-2) + '</span><span class="cg-name">' + c.nome + "</span>";
+    aba.innerHTML = '<span class="cg-dot" aria-hidden="true"></span><span class="cg-name">' + c.nome + "</span>";
     aba.addEventListener("click", function () { mostrar(i, true); });
     lista.appendChild(aba);
     abas.push(aba);
@@ -307,7 +343,7 @@ if ($("liveBtn")) {
 
     painel.innerHTML =
       '<div class="cg-info">' +
-        '<span class="cg-tag">Congregação</span>' +
+        "<small>Congregação</small>" +
         "<h3>" + c.nome + "</h3>" +
         (c.endereco ? '<p class="cg-addr">' + c.endereco + "<br />Ituiutaba – MG</p>" : "") +
         (cultos.length
@@ -317,15 +353,16 @@ if ($("liveBtn")) {
           : '<p class="cg-note">Horários e novidades no Instagram da congregação.</p>') +
         '<div class="cg-actions">' +
           (c.instagram
-            ? '<a class="pill dark cg-insta" href="https://www.instagram.com/' + c.instagram + '/" target="_blank" rel="noopener">' +
+            ? '<a class="btn main cg-insta" href="https://www.instagram.com/' + c.instagram + '/" target="_blank" rel="noopener">' +
               '<img src="./assets/instagram.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /> @' + c.instagram + "</a>"
             : "") +
-          '<a class="pill line" href="' + mapa + '" target="_blank" rel="noopener">Como chegar ↗</a>' +
+          '<a class="btn line" href="' + mapa + '" target="_blank" rel="noopener">Como chegar <span class="go out" aria-hidden="true">↗</span></a>' +
         "</div>" +
       "</div>" +
-      '<div class="cg-map"><iframe src="' + embed + '" title="Mapa da congregação ' + c.nome +
+      '<div class="map cg-map"><iframe src="' + embed + '" title="Mapa da congregação ' + c.nome +
         '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>';
 
+    painel.classList.remove("swap"); void painel.offsetWidth; painel.classList.add("swap");
     if (mudarLink && window.history && history.replaceState) history.replaceState(null, "", "#" + c.id);
   }
 
@@ -366,10 +403,10 @@ window.addEventListener("scroll", function () {
 window.addEventListener("load", function () { document.body.classList.add("loaded"); });
 
 // ---------- Animação de entrada + link ativo ----------
-document.querySelectorAll(".sec-head, .a-card, .record, .index li, .pixcard, .give-copy, .map, .visit-card, .teaser, .cta-band, .qs-quote, .qs-pillars li, .qs-story").forEach(function (el) {
+document.querySelectorAll(".head, .a-card, .record, .media a, .pixcard, .visit-card, .map:not(.cg-map), .teaser, .band, .story, .quote, .pillars li, .week, .f-steps").forEach(function (el) {
   el.classList.add("rv");
 });
-document.querySelectorAll(".arches .a-card, .records .record, .index li").forEach(function (el) {
+document.querySelectorAll(".mins .a-card, .music .record, .media a, .pillars li").forEach(function (el) {
   var grupo = el.parentElement.children;
   el.style.setProperty("--d", Array.prototype.indexOf.call(grupo, el) * 0.08 + "s");
 });

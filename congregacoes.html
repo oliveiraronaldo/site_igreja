@@ -1,11 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Congregações – Assembleia de Deus Missão, Ituiutaba</title>
     <meta name="description" content="Congregações da Assembleia de Deus Missão em Ituiutaba, MG: Bairro Brasil, Natal, Junqueira, Alvorada e Pirapitinga. Instagram e localização de cada uma." />
-    <meta name="theme-color" content="#f3ece0" />
+    <meta name="theme-color" content="#0b0710" />
     <link rel="canonical" href="https://www.assembleiadedeusituiutaba.com/congregacoes" />
     <!-- Prévia do link no WhatsApp, Facebook e Google -->
     <meta property="og:type" content="website" />
@@ -22,83 +22,84 @@
     <link rel="icon" type="image/png" href="./assets/icone.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
-    <script>document.documentElement.classList.add("js");</script>
+    <script>document.documentElement.classList.add("js", "anima");</script>
   </head>
-  <body class="page-congregacoes">
+  <body>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-    <div class="grain" aria-hidden="true"></div>
-
-    <!-- ============ Cabeçalho (igual em todas as páginas) ============ -->
     <header id="topo">
-      <a class="mark" href="./" aria-label="Início">
-        <span class="mark-logo"><img width="192" height="192" decoding="async" src="./assets/logo.webp" alt="" /></span>
-        <span class="mark-text">AD <i>Missão</i></span>
-      </a>
-      <nav id="menu" aria-label="Principal">
-        <a href="./#cultos">Cultos</a>
-        <a href="./#visite">Visite</a>
-        <a href="./#midia">Mídia</a>
-        <a href="./#ofertas">Ofertas</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="quem-somos">Quem somos</a>
-        <a href="ministerios">Ministérios</a>
-        <a href="congregacoes" class="active" aria-current="page">Congregações</a>
-      </nav>
-      <a class="live" id="liveBtn" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/streams" target="_blank" rel="noopener">
-        <span class="live-dot" aria-hidden="true"></span> <span class="live-label">Assistir</span>
-      </a>
-      <button class="burger" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
+      <div class="bar">
+        <a class="mark" href="./" aria-label="Início">
+          <img width="192" height="192" decoding="async" src="./assets/logo.webp" alt="" />
+          <span>AD Missão<br />Ituiutaba</span>
+        </a>
+        <nav id="menu" aria-label="Principal">
+          <a href="./#cultos">Cultos</a>
+          <a href="./#visite">Visite</a>
+          <a href="./#midia">Mídia</a>
+          <a href="./#ofertas">Ofertas</a>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <a href="quem-somos">Quem somos</a>
+          <a href="ministerios">Ministérios</a>
+          <a href="congregacoes" aria-current="page">Congregações</a>
+        </nav>
+        <a class="live" id="liveBtn" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/streams" target="_blank" rel="noopener">
+          <span class="live-dot" aria-hidden="true"></span> <span class="live-label">Assistir</span>
+        </a>
+        <button class="burger" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
+      </div>
     </header>
-
     <main id="conteudo">
-      <!-- ============ Topo da página ============ -->
-      <section class="page-hero">
-        <p class="tag"><span>✦</span> Congregações</p>
-        <h1>Uma igreja,<br /><em>muitos endereços</em></h1>
-        <p class="hero-sub">A Assembleia de Deus Missão também se reúne em congregações pela cidade. Encontre a mais perto de você.</p>
-      </section>
-
-      <!-- ============ Congregações ============ -->
-      <!-- O menu e o painel são gerados pelo script.js a partir da lista CONGREGACOES. -->
-      <section class="sec" id="lista">
-        <div class="sec-head">
-          <span class="num">01</span>
-          <h2>Perto de<br /><em>onde você mora</em></h2>
-          <p>Escolha uma congregação para ver o Instagram e o mapa.</p>
+      <section class="page-hero grain">
+        <div class="wrap page-in">
+          <div>
+            <p class="place">Congregações</p>
+            <h1>Uma igreja, <span class="grad-text">muitos endereços</span></h1>
+            <p class="sub">A Assembleia de Deus Missão também se reúne em congregações pela cidade. Encontre a mais perto de você.</p>
+          </div>
+          <div class="page-steps"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
         </div>
-        <div class="congs" id="congs"></div>
       </section>
-      <!-- ============ Convite para a Sede ============ -->
+      <section class="sec" id="lista">
+        <div class="wrap">
+          <div class="head"><div><h2>Perto de onde você mora</h2><p>Escolha uma congregação para ver o Instagram e o mapa.</p></div></div>
+          <div class="congs" id="congs"></div>
+        </div>
+      </section>
       <section class="sec">
-        <div class="cta-band">
-          <p class="tag"><span>✦</span> Sede</p>
-          <h2>Conheça também<br /><em>a nossa sede</em></h2>
-          <p>Além das congregações, a Assembleia de Deus Missão se reúne no templo-sede. Veja os horários dos cultos de lá e como chegar.</p>
-          <div class="hero-cta">
-            <a class="pill dark" href="./#cultos">Horários da sede</a>
-            <a class="pill line" href="./#visite">Como chegar à sede</a>
+        <div class="wrap">
+          <div class="band">
+            <p class="place">Sede</p>
+            <h2>Conheça também a nossa sede</h2>
+            <p>Além das congregações, a Assembleia de Deus Missão se reúne no templo-sede. Veja os horários dos cultos de lá e como chegar.</p>
+            <div class="cta">
+              <a class="btn main" href="./#cultos">Horários da sede</a>
+              <a class="btn line" href="./#visite">Como chegar à sede</a>
+            </div>
           </div>
         </div>
       </section>
     </main>
-
     <footer>
-      <p class="big">Assembleia de Deus <em>Missão</em></p>
-      <div class="foot-row">
-        <span>Ituiutaba, MG</span>
-        <span class="foot-contact">Contato: <a href="mailto:admissao@assembleiadedeusituiutaba.com">admissao@assembleiadedeusituiutaba.com</a></span>
-        <span class="foot-social">
-          <a href="https://www.youtube.com/@assembleiadedeus.ituiutaba" target="_blank" rel="noopener">YouTube</a>
-          <a href="https://www.instagram.com/assembleiadedeus.ituiutaba" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://chat.whatsapp.com/AYAnTS1vn7K410V5juhOML?s=sw&amp;p=i&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">WhatsApp</a>
-        </span>
-        <span>© <span id="year">2026</span></span>
+      <div class="wrap">
+        <div class="f-top">
+          <p class="f-name disp">Assembleia de Deus Missão</p>
+          <div class="f-steps"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="f-row">
+          <span>Ituiutaba, MG</span>
+          <span>Contato: <a href="mailto:admissao@assembleiadedeusituiutaba.com">admissao@assembleiadedeusituiutaba.com</a></span>
+          <span class="f-social">
+            <a href="https://www.youtube.com/@assembleiadedeus.ituiutaba" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.instagram.com/assembleiadedeus.ituiutaba" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://chat.whatsapp.com/AYAnTS1vn7K410V5juhOML?s=sw&amp;p=i&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">WhatsApp</a>
+          </span>
+          <span class="grow">© <span id="year">2026</span></span>
+        </div>
+        <p class="f-legal">Igreja Evangélica Assembleia de Deus em Ituiutaba · CNPJ 06.225.125/0001-04</p>
       </div>
-      <p class="foot-legal">Igreja Evangélica Assembleia de Deus em Ituiutaba · CNPJ 06.225.125/0001-04</p>
     </footer>
-
     <script src="script.js"></script>
   </body>
 </html>
