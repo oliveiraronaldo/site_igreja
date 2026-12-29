@@ -388,3 +388,15 @@ def test_agenda_se_chama_proximos_eventos():
     html = (RAIZ / "index.html").read_text(encoding="utf-8")
     secao = re.search(r'<section class="sec" id="agenda".*?</section>', html, re.S).group(0)
     assert "<h2>Próximos eventos</h2>" in secao
+
+
+# ---------- Tema escuro ----------
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_pagina_avisa_que_e_escura(pagina):
+    """Sem este aviso, navegadores de celular com modo escuro (ex.: Samsung Internet)
+    escurecem o site de novo: botões brancos ficam pretos e as fotos, apagadas."""
+    texto = (RAIZ / pagina).read_text(encoding="utf-8")
+    assert '<meta name="color-scheme" content="dark only" />' in texto
+    css = (RAIZ / "style.css").read_text(encoding="utf-8")
+    assert "color-scheme:dark only" in css.replace(" ", "").replace("color-scheme:darkonly", "color-scheme:dark only")

@@ -466,3 +466,85 @@ def test_agenda_datas_de_eventos_de_varios_dias(abrir, data, ate, texto, datas_a
     assert texto in cartao.text_content()
     assert "dates=" + datas_agenda in cartao.locator("a", has_text="Salvar na agenda").get_attribute("href")
     assert not problemas, "\n".join(problemas)
+
+
+# ---------- Leitura no celular (fundo escuro) ----------
+
+CONTRASTE_JS = """
+(seletores) => {
+  function rgb(c) { const m = c.match(/[\\d.]+/g); return m ? m.map(Number) : null; }
+  function lum(c) {
+    const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function fundo(el) {
+    for (let e = el; e; e = e.parentElement) {
+      const c = rgb(getComputedStyle(e).backgroundColor);
+      if (c && (c.length < 4 || c[3] > 0.5)) return c;
+    }
+    return rgb(getComputedStyle(document.body).backgroundColor);
+  }
+  const res = [];
+  for (const sel of seletores) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (!el.getClientRects().length || !el.textContent.trim()) continue;
+      const a = lum(rgb(getComputedStyle(el).color)), b = lum(fundo(el));
+      res.push([sel, el.textContent.trim().slice(0, 30), (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)]);
+    }
+  }
+  return res;
+}
+"""
+
+
+@pytest.mark.parametrize(
+    "pagina, seletores",
+    [
+        ("index.html", [".head p", ".sub", ".ev-when > span:first-child", ".wd:not(.today) li span", ".wd-none", ".media small", ".teaser p", ".tips li", ".f-row"]),
+        ("congregacoes.html", [".head p", '.cg-tab[aria-selected="false"]', ".cg-note", ".cg-info small"]),
+        ("ministerios.html", [".head p", ".a-card p", ".record small"]),
+        ("quem-somos.html", [".head p", ".story", ".pillars li span"]),
+    ],
+)
+def test_textos_secundarios_legiveis_no_celular(abrir, pagina, seletores):
+    """Contraste mínimo de 4,5:1 (nível AA) para textos secundários e abas não escolhidas."""
+    page, _ = abrir(pagina, "celular", agora=datetime.datetime(2026, 12, 29, 12, 0, tzinfo=FUSO))
+    medidas = page.evaluate(CONTRASTE_JS, seletores)
+    assert medidas, "Nenhum texto encontrado para medir"
+    fracos = [m for m in medidas if m[2] < 4.5]
+    assert not fracos, "Contraste abaixo de 4,5:1: %s" % fracos
+
+
+@pytest.mark.parametrize("pagina, faixas", [
+    ("index.html", ["#cultos", "#midia"]),
+    ("quem-somos.html", ["#missao"]),
+    ("ministerios.html", ["#musica"]),
+])
+def test_secoes_separadas_por_faixas(abrir, pagina, faixas):
+    """No fundo escuro, algumas seções têm fundo e bordas próprios para não se misturarem."""
+    page, _ = abrir(pagina, "celular")
+    corpo = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    for faixa in faixas:
+        estilo = page.locator(faixa).evaluate("s => [getComputedStyle(s).backgroundColor, getComputedStyle(s).borderTopWidth]")
+        assert estilo[0] != corpo, "%s tem o mesmo fundo da página" % faixa
+        assert estilo[1] != "0px", "%s sem borda separando" % faixa
+
+
+def test_cartoes_se_destacam_do_fundo(abrir):
+    page, _ = abrir("index.html", "celular", eventos=EVENTOS_DE_EXEMPLO[:2])
+    cartao, fundo = page.evaluate(
+        "[getComputedStyle(document.querySelector('.ev-card')).backgroundColor, getComputedStyle(document.body).backgroundColor]")
+    assert cartao != fundo
+
+
+@pytest.mark.parametrize("tela", ["celular", "celular-pequeno"])
+def test_um_evento_centralizado_no_celular(abrir, tela):
+    page, problemas = abrir("index.html", tela, eventos=EVENTOS_DE_EXEMPLO[:1])
+    cartao = page.locator("#evCartoes .ev-card")
+    cartao.scroll_into_view_if_needed()
+    caixa = cartao.bounding_box()
+    largura = dict(TELAS, **TELAS_EXTRAS)[tela]["width"]
+    esquerda, direita = caixa["x"], largura - (caixa["x"] + caixa["width"])
+    assert abs(esquerda - direita) <= 2, "Cartão fora do centro: %.0fpx à esquerda e %.0fpx à direita" % (esquerda, direita)
+    assert caixa["width"] >= largura * 0.85, "Com um evento só, o cartão ocupa a largura da tela"
+    assert not problemas, "\n".join(problemas)

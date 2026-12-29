@@ -6,11 +6,12 @@
    ========================================================= */
 :root{
   --bg:#0b0710;
-  --bg-2:#151020;
-  --bg-3:#1d1629;
-  --line:rgba(255,255,255,.11);
+  --bg-1:#140e1f;   /* faixas alternadas (separam as seções) */
+  --bg-2:#1e1730;   /* cartões */
+  --bg-3:#2a2140;
+  --line:rgba(255,255,255,.18);
   --text:#f7f3fb;
-  --muted:#b8afc7;
+  --muted:#cfc7dc;  /* texto secundário: contraste acima de 4,5:1 em todos os fundos */
   --roxo:#6c2bd9;
   --magenta:#d4339f;
   --vermelho:#f0473e;
@@ -23,7 +24,8 @@
   --ease:cubic-bezier(.22,1,.36,1);
   --pad:clamp(1.15rem,4.5vw,3rem);
   --max:1240px;
-  color-scheme:dark;
+  /* o site já é escuro: pede ao navegador do celular que não escureça de novo por conta própria */
+  color-scheme:dark only;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -126,6 +128,9 @@ a:hover .go.out{transform:translate(3px,-3px)}
 .head > div{display:grid;gap:.8rem;max-width:40rem}
 .head p{color:var(--muted);font-size:1.05rem;max-width:34rem}
 
+/* Faixas alternadas: separam as seções no fundo escuro */
+#cultos,#midia,#missao,#musica{background:var(--bg-1);border-block:1px solid var(--line)}
+
 /* Próximos eventos */
 .ev-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:clamp(2rem,5vw,4rem);align-items:start}
 .ev-wrap .head{position:sticky;top:110px;margin:0}
@@ -164,10 +169,11 @@ a:hover .go.out{transform:translate(3px,-3px)}
 .wd ul{display:grid;gap:.85rem;margin-top:auto}
 .wd time{display:block;font-family:var(--display);font-size:clamp(1.15rem,1.9vw,1.6rem);font-weight:600;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
 .wd li span{display:block;font-size:.86rem;color:var(--muted);line-height:1.3;margin-top:.15rem}
-.wd-none{margin-top:auto;font-size:.88rem;color:var(--muted);opacity:.7}
-.wd.empty{background:transparent;border-style:dashed}
-.wd.today{background:var(--grad-v);border-color:transparent}
-.wd.today li span,.wd.today .wd-none{color:rgba(255,255,255,.9);opacity:1}
+.wd-none{margin-top:auto;font-size:.88rem;color:var(--muted)}
+.wd.empty{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.28)}
+/* hoje: degradê do tema sem os tons claros do fim, para o texto branco continuar legível */
+.wd.today{background:linear-gradient(180deg,#6c2bd9,#b42f8a 55%,#c2352c);border-color:transparent}
+.wd.today li span,.wd.today .wd-none{color:#fff;opacity:1}
 .wd.today .today-tag{display:inline-block}
 
 /* Visite */
@@ -283,10 +289,10 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
 .record span.h{font-weight:600;font-size:.95rem;color:var(--amarelo)}
 .cg{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:1.25rem}
 .cg-list{display:grid;gap:.3rem;align-content:start}
-.cg-tab{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;font:500 1.02rem/1.2 var(--body);color:var(--muted);background:none;border:1px solid transparent;border-radius:14px;padding:.85rem 1rem;cursor:pointer;transition:background .25s,color .25s}
+.cg-tab{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;font:500 1.02rem/1.2 var(--body);color:var(--text);background:none;border:1px solid transparent;border-radius:14px;padding:.85rem 1rem;cursor:pointer;transition:background .25s,color .25s}
 .cg-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
 .cg-tab[aria-selected="true"]{background:var(--bg-2);border-color:var(--line);color:var(--text);font-weight:600}
-.cg-dot{width:22px;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.cg-dot{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.4);transition:background .3s}
 .cg-tab[aria-selected="true"] .cg-dot{background:var(--grad)}
 .cg-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border-radius:22px;overflow:hidden;background:var(--bg-2);border:1px solid var(--line);min-height:24rem}
 .cg-info{padding:clamp(1.5rem,3vw,2.3rem);display:flex;flex-direction:column;gap:1rem}
@@ -300,6 +306,10 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
 .cg-panel .map{border:0;border-radius:0;border-left:1px solid var(--line);min-height:18rem;background:var(--bg-3)}
 .cg-panel.swap .cg-info{animation:troca .5s var(--ease)}
 @keyframes troca{from{opacity:0;transform:translateY(10px)}}
+
+/* O site tem só o tema escuro. Este bloco avisa os navegadores de celular que escurecem
+   páginas claras por conta própria (ex.: Samsung Internet) que aqui não é preciso. */
+@media (prefers-color-scheme:dark){:root{color-scheme:dark only}}
 
 /* ---------- Movimento (desligado com "reduzir movimento") ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -353,12 +363,13 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
   .music{grid-template-columns:minmax(0,1fr)}
   .cg{grid-template-columns:minmax(0,1fr)}
   .cg-list{display:flex;flex-wrap:wrap;gap:.4rem}
-  .cg-tab{width:auto;border-color:var(--line);border-radius:999px;padding:.6rem 1rem}
+  .cg-tab{width:auto;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.05);border-radius:999px;padding:.6rem 1rem}
 }
 @media (max-width:640px){
   body{font-size:16px}
   .week{grid-template-columns:minmax(0,1fr);gap:8px}
   .ev-txt{display:none}
+  .ev-cartoes.um{grid-auto-columns:100%}
   .ev-cartoes{grid-auto-columns:78%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   .ev-body{padding:1.05rem 1.1rem 1.15rem}
   .ev-acts .btn{flex:1 1 auto}
@@ -372,7 +383,7 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
   .wd time{font-size:1.15rem;flex:none}
   .wd li span{margin-top:0}
   .anima .week .wd{transform-origin:0 50%}
-  .wd.today{background:var(--grad)}
+  .wd.today{background:linear-gradient(90deg,#6c2bd9,#b42f8a 55%,#c2352c)}
   .teaser{gap:1rem}
   .teaser .arrow{width:44px;height:44px}
   .pillars li{grid-template-columns:minmax(0,1fr);gap:.4rem}
