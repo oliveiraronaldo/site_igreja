@@ -435,3 +435,37 @@ nav a[aria-current="page"]{background:var(--ink);color:var(--cream)}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .js .rv{opacity:1;transform:none}
 }
+
+/* ============ Agenda: próximos eventos (home) ============ */
+.ev-cartoes{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.25rem}
+.ev-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.ev-card-arte{position:relative;background:var(--cream-2)}
+.ev-card-arte img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.ev-selo{position:absolute;top:.8rem;left:.8rem;display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:16px;background:var(--paper);color:var(--ink);font-size:.72rem;font-weight:800;text-transform:uppercase;line-height:1.05;box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
+.ev-selo b{font-family:var(--serif);font-weight:400;font-size:1.4rem}
+.ev-card-txt{padding:1.1rem 1.2rem 1.3rem}
+.ev-falta{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ember-ink);background:rgba(196,82,42,.1);padding:.35rem .7rem;border-radius:999px}
+.ev-card-txt h3{font-family:var(--serif);font-weight:400;font-size:1.8rem;line-height:1.05;margin:.6rem 0 .3rem}
+.ev-card-txt p{color:var(--ink-2);font-size:.92rem;margin-bottom:.8rem}
+.ev-card-txt a{display:inline-block;padding:.6rem 0;font-weight:700;font-size:.92rem;text-underline-offset:.3em}
+/* Um evento só: cartão deitado, arte ao lado do texto */
+.ev-cartoes.um{grid-template-columns:minmax(0,820px)}
+.ev-cartoes.um .ev-card{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:center}
+.ev-cartoes.um .ev-card-txt{padding:clamp(1.25rem,4vw,2.5rem)}
+.ev-cartoes.um h3{font-size:clamp(2.2rem,4.4vw,3.4rem);margin:.9rem 0 .7rem}
+.ev-cartoes.um .ev-card-txt p{font-size:1.02rem}
+.ev-pontos{display:none}
+/* Celular e tablet: carrossel para arrastar para o lado, com um pedaço do próximo cartão à vista */
+@media (max-width:900px){
+  .ev-cartoes,.ev-cartoes.um{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;gap:.9rem;scrollbar-width:none;
+    margin-inline:calc(var(--pad) * -1);padding:0 var(--pad) .4rem;scroll-padding-inline:var(--pad)}
+  .ev-cartoes::-webkit-scrollbar{display:none}
+  .ev-card{flex:0 0 min(80%,320px);scroll-snap-align:start}
+  .ev-cartoes.um .ev-card{display:flex;flex:0 0 100%;max-width:440px}
+  .ev-cartoes.um h3{font-size:2.2rem;margin:.6rem 0 .4rem}
+  .ev-pontos{display:flex;justify-content:center;margin-top:.4rem}
+  .ev-pontos[hidden]{display:none}
+  .ev-pontos button{width:28px;height:44px;border:0;background:none;cursor:pointer;position:relative}
+  .ev-pontos button::after{content:"";position:absolute;left:9px;top:17px;width:10px;height:10px;border-radius:50%;background:rgba(28,23,18,.22);transition:background .2s,transform .2s}
+  .ev-pontos button[aria-current="true"]::after{background:var(--ember);transform:scale(1.25)}
+}

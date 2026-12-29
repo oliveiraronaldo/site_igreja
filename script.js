@@ -67,6 +67,27 @@ var CONGREGACOES = [
   },
 ];
 
+// ---------- Agenda: próximos eventos (home) ----------
+// Para anunciar um evento: coloque a arte em assets/eventos/ e acrescente um item.
+// O evento some sozinho depois do último dia (pelo horário de Brasília).
+//   titulo: nome do evento
+//   data:   dia, no formato AAAA-MM-DD
+//   ate:    último dia, se durar mais de um dia (opcional)
+//   hora:   horário de início, HH:MM
+//   local:  onde será
+//   arte:   arquivo da arte (post do Instagram, de preferência 1080 x 1350)
+//   alt:    o que a arte diz, para quem usa leitor de tela
+var EVENTOS = [
+  {
+    titulo: "Culto da Virada",
+    data: "2026-12-31",
+    hora: "21:30",
+    local: "Templo sede · Rua Dez, 925 – Setor Sul",
+    arte: "./assets/eventos/2026-12-31-culto-da-virada.webp",
+    alt: "Arte do Culto da Virada 2026–2027: 31 de dezembro, às 21h30, na Rua Dez, 925, Setor Sul.",
+  },
+];
+
 var hoje = new Date();
 function $(id) { return document.getElementById(id); }
 
@@ -125,6 +146,72 @@ if ($("nextName")) {
   atualizarProximo();
   setInterval(atualizarProximo, 30000);
 }
+
+// ---------- Agenda (home) ----------
+var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+// Dia de hoje em Brasília (AAAA-MM-DD), qualquer que seja o fuso do aparelho de quem abre
+function hojeEmBrasilia() {
+  var p = {};
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+  return p.year + "-" + p.month + "-" + p.day;
+}
+function textoSeguro(s) {
+  return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+}
+function desenharAgenda() {
+  var lista = $("evCartoes");
+  if (!lista) return;
+  var dia = hojeEmBrasilia();
+  var eventos = EVENTOS.filter(function (e) { return (e.ate || e.data) >= dia; })
+    .sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+  $("agenda").hidden = !eventos.length;
+  lista.classList.toggle("um", eventos.length === 1);
+  lista.innerHTML = eventos.map(function (e) {
+    var d = e.data.split("-"), f = (e.ate || e.data).split("-");
+    var semana = DIAS[new Date(e.data + "T12:00:00Z").getUTCDay()].replace("-feira", "");
+    var faltam = Math.round((Date.parse(e.data + "T12:00:00Z") - Date.parse(dia + "T12:00:00Z")) / 864e5);
+    var quando = faltam <= 0 ? (faltam < 0 ? "Acontecendo" : "É hoje") : faltam === 1 ? "Amanhã" : "Faltam " + faltam + " dias";
+    var diaTxt = +d[2] + (e.ate ? "–" + +f[2] : "");
+    var inicio = e.data.replace(/-/g, "") + "T" + e.hora.replace(":", "") + "00";
+    var h2 = Math.min(+e.hora.slice(0, 2) + 2, 23), fim = e.data.replace(/-/g, "") + "T" + ("0" + h2).slice(-2) + (h2 === 23 && +e.hora.slice(0, 2) > 21 ? "59" : e.hora.slice(3)) + "00";
+    var agenda = "https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Sao_Paulo&text=" + encodeURIComponent(e.titulo) +
+      "&dates=" + inicio + "/" + fim + "&location=" + encodeURIComponent(e.local + ", Ituiutaba - MG");
+    return '<li class="ev-card">' +
+      '<div class="ev-card-arte"><img src="' + textoSeguro(e.arte) + '" alt="' + textoSeguro(e.alt) + '" width="1080" height="1350" loading="lazy" decoding="async" />' +
+      '<span class="ev-selo" aria-hidden="true"><b>' + diaTxt + "</b>" + MESES[+f[1] - 1].slice(0, 3) + "</span></div>" +
+      '<div class="ev-card-txt"><span class="ev-falta">' + quando + "</span>" +
+      "<h3>" + textoSeguro(e.titulo) + "</h3>" +
+      "<p>" + semana + ", " + diaTxt + " de " + MESES[+f[1] - 1] + " · " + e.hora + "<br />" + textoSeguro(e.local) + "</p>" +
+      '<a href="' + agenda + '" target="_blank" rel="noopener">Salvar na agenda ↗</a></div></li>';
+  }).join("");
+
+  // Pontinhos do carrossel (aparecem só no celular/tablet, pelo CSS, e só com 2 ou mais eventos)
+  var pontos = $("evPontos");
+  pontos.hidden = eventos.length < 2;
+  pontos.innerHTML = eventos.map(function (e, i) {
+    return '<button type="button" aria-label="Ver ' + textoSeguro(e.titulo) + '" data-i="' + i + '"></button>';
+  }).join("");
+  var cartoes = lista.children;
+  function marcar() {
+    var atual = 0, menor = Infinity, base = lista.getBoundingClientRect().left + (parseFloat(getComputedStyle(lista).paddingLeft) || 0);
+    for (var i = 0; i < cartoes.length; i++) {
+      var dist = Math.abs(cartoes[i].getBoundingClientRect().left - base);
+      if (dist < menor) { menor = dist; atual = i; }
+    }
+    Array.prototype.forEach.call(pontos.children, function (b, i) { b.setAttribute("aria-current", i === atual ? "true" : "false"); });
+  }
+  pontos.onclick = function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) return;
+    var alvo = cartoes[+b.dataset.i];
+    var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lista.scrollTo({ left: alvo.offsetLeft - cartoes[0].offsetLeft, behavior: suave ? "smooth" : "auto" });
+  };
+  lista.onscroll = marcar;
+  marcar();
+}
+if ($("evCartoes")) desenharAgenda();
 
 // ---------- Botão de transmissão (todas as páginas) ----------
 // Fora do horário: "Assistir" (vídeos do canal). Dos 10 min antes do início

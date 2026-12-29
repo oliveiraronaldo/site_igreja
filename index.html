@@ -119,6 +119,19 @@
         </div>
       </section>
 
+      <!-- ============ Agenda: próximos eventos (lista EVENTOS no script.js) ============ -->
+      <!-- Fica escondida até o script achar um evento que ainda vai acontecer -->
+      <section class="sec" id="agenda" hidden>
+        <div class="sec-head">
+          <span class="num">✦</span>
+          <h2>Próximos<br /><em>eventos</em></h2>
+          <p>Eventos especiais da igreja, além dos cultos da semana. Venha e traga alguém.</p>
+        </div>
+        <ul class="ev-cartoes" id="evCartoes" aria-label="Próximos eventos"></ul>
+        <!-- No celular os cartões viram carrossel; os pontinhos levam a cada evento -->
+        <div class="ev-pontos" id="evPontos" hidden></div>
+      </section>
+
       <!-- ============ Cultos ============ -->
       <section class="sec" id="cultos">
         <div class="sec-head">

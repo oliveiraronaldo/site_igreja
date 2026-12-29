@@ -3,6 +3,8 @@
 # para os testes não dependerem da internet.
 
 import datetime
+import json
+import re
 
 import pytest
 
@@ -23,13 +25,18 @@ def abrir(browser, site_url):
     """abrir(pagina, tela="computador", agora=None) -> (page, problemas)"""
     contextos = []
 
-    def _abrir(pagina, tela="computador", agora=None):
+    def _abrir(pagina, tela="computador", agora=None, eventos=None):
         ctx = browser.new_context(viewport=dict(TELAS, **TELAS_EXTRAS)[tela], timezone_id="America/Sao_Paulo", locale="pt-BR")
         contextos.append(ctx)
         problemas = []
 
         def rota(route):
-            if route.request.url.startswith(site_url):
+            if eventos is not None and route.request.url.endswith("/script.js"):
+                # troca a lista EVENTOS do script.js por eventos de exemplo, só neste teste
+                original = route.fetch().text()
+                novo = re.sub(r"var EVENTOS = \[.*?\n\];", lambda m: "var EVENTOS = " + json.dumps(eventos, ensure_ascii=False) + ";", original, count=1, flags=re.S)
+                route.fulfill(status=200, content_type="application/javascript; charset=utf-8", body=novo)
+            elif route.request.url.startswith(site_url):
                 route.continue_()
             else:
                 route.fulfill(status=200, body="")
@@ -338,3 +345,84 @@ def test_botao_copiar_chave_pix(abrir):
     assert botao.locator(".copy-label").text_content() == "✓ Copiada!"
     assert page.evaluate("navigator.clipboard.readText()") == "pix.ituiutaba@adsjcampos.com.br"
     assert not problemas, "\n".join(problemas)
+
+
+# ---------- Agenda de eventos (home) ----------
+
+from test_estatico import eventos_do_script
+
+
+@pytest.mark.parametrize("tela", ["celular", "computador"])
+@pytest.mark.parametrize("evento", eventos_do_script(), ids=lambda e: e["titulo"])
+def test_agenda_mostra_evento_e_esconde_depois(abrir, evento, tela):
+    inicio = datetime.date.fromisoformat(evento["data"])
+    fim = datetime.date.fromisoformat(evento.get("ate") or evento["data"])
+    vespera = datetime.datetime.combine(inicio - datetime.timedelta(days=1), datetime.time(12, 0), tzinfo=FUSO)
+    page, problemas = abrir("index.html", tela, agora=vespera)
+    agenda = page.locator("#agenda")
+    assert agenda.is_visible()
+    cartao = page.locator("#evCartoes .ev-card", has_text=evento["titulo"])
+    assert cartao.count() == 1
+    assert cartao.locator(".ev-falta").text_content() == "Amanhã"
+    assert cartao.locator("img").get_attribute("alt") == evento["alt"]
+    cartao.scroll_into_view_if_needed()
+    assert cartao.locator("img").evaluate("i => i.complete && i.naturalWidth > 0")
+    assert not problemas, "\n".join(problemas)
+
+    depois = datetime.datetime.combine(fim + datetime.timedelta(days=1), datetime.time(0, 1), tzinfo=FUSO)
+    page, _ = abrir("index.html", tela, agora=depois)
+    assert page.locator("#evCartoes .ev-card", has_text=evento["titulo"]).count() == 0
+
+
+def test_agenda_some_sem_eventos(abrir):
+    ultimo = max(datetime.date.fromisoformat(e.get("ate") or e["data"]) for e in eventos_do_script())
+    depois = datetime.datetime.combine(ultimo + datetime.timedelta(days=1), datetime.time(9, 0), tzinfo=FUSO)
+    page, problemas = abrir("index.html", agora=depois)
+    assert page.locator("#agenda").is_hidden()
+    assert not problemas, "\n".join(problemas)
+
+
+ARTE = "./assets/eventos/2026-12-31-culto-da-virada.webp"
+EVENTOS_DE_EXEMPLO = [
+    {"titulo": "Evento %d" % n, "data": "2099-0%d-10" % n, "hora": "19:30", "local": "Templo sede", "arte": ARTE,
+     "alt": "Arte de exemplo do evento %d, só para o teste do carrossel" % n}
+    for n in range(1, 5)
+]
+
+
+def test_agenda_vira_carrossel_no_celular(abrir):
+    page, problemas = abrir("index.html", "celular", eventos=EVENTOS_DE_EXEMPLO)
+    lista = page.locator("#evCartoes")
+    lista.scroll_into_view_if_needed()
+    assert page.locator("#evCartoes .ev-card").count() == 4
+    # todos os cartões na mesma linha, e a lista rola para o lado
+    topos = lista.evaluate("l => [...l.children].map(c => c.offsetTop)")
+    assert len(set(topos)) == 1, "Os cartões deveriam ficar lado a lado: %s" % topos
+    assert lista.evaluate("l => l.scrollWidth > l.clientWidth + 100")
+    # um pedaço do segundo cartão aparece, para mostrar que dá para arrastar
+    assert lista.evaluate("l => l.children[1].getBoundingClientRect().left < innerWidth")
+    # a página em si não fica mais larga que a tela
+    assert page.evaluate("document.documentElement.scrollWidth") <= TELAS["celular"]["width"]
+    # pontinhos: um por evento; tocar no terceiro leva ao terceiro evento
+    pontos = page.locator("#evPontos button")
+    assert page.locator("#evPontos").is_visible() and pontos.count() == 4
+    assert pontos.nth(0).get_attribute("aria-current") == "true"
+    pontos.nth(2).click()
+    page.wait_for_function("document.querySelectorAll('#evPontos button')[2].getAttribute('aria-current') === 'true'")
+    assert lista.evaluate("l => l.scrollLeft > 0")
+    assert not problemas, "\n".join(problemas)
+
+
+def test_agenda_em_grade_no_computador(abrir):
+    page, problemas = abrir("index.html", "computador", eventos=EVENTOS_DE_EXEMPLO)
+    topos = page.locator("#evCartoes").evaluate("l => [...l.children].map(c => c.offsetTop)")
+    assert topos[0] == topos[1] == topos[2], "No computador os cartões ficam em grade: %s" % topos
+    assert page.locator("#evPontos").is_hidden()
+    assert not problemas, "\n".join(problemas)
+
+
+def test_agenda_um_evento_sem_pontinhos_no_celular(abrir):
+    page, _ = abrir("index.html", "celular", eventos=EVENTOS_DE_EXEMPLO[:1])
+    assert page.locator("#evCartoes .ev-card").count() == 1
+    assert page.locator("#evPontos").is_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth") <= TELAS["celular"]["width"]
