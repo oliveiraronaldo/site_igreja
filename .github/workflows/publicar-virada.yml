@@ -15,17 +15,21 @@ on:
     branches: [main]
     paths: [.github/workflows/publicar-virada.yml]   # ensaio quando este arquivo muda: não publica
 
+# Por padrão, só leitura. Só o passo final, que não roda nenhum código da dev,
+# recebe permissão de escrita.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 env:
   PR: "10"
   DIA: "2027-01-01"
 
 jobs:
-  publicar:
+  testar:
     runs-on: ubuntu-latest
+    outputs:
+      modo: ${{ steps.conferir.outputs.modo }}
+      sha: ${{ steps.versao.outputs.sha }}
     steps:
       - name: Conferir o dia e o PR
         id: conferir
@@ -34,10 +38,12 @@ jobs:
         run: |
           estado=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"\(.state) \(.base.ref) \(.head.ref)"')
           echo "PR $PR: $estado"
+          hoje=$(date -u +%F)
           if [ "$estado" != "open main dev" ]; then
             echo "O PR $PR não está aberto da dev para a main. Nada a fazer."
             echo "modo=nada" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u +%F)" = "$DIA" ]; then
+          elif [ "$GITHUB_EVENT_NAME" = "schedule" ] && [[ ! "$hoje" < "$DIA" ]]; then
+            # no dia ou depois (se o GitHub atrasar muito); com o PR já juntado, cai no "nada" acima
             echo "modo=publicar" >> "$GITHUB_OUTPUT"
           else
             echo "Hoje não é o dia da publicação: só um ensaio, sem juntar."
@@ -48,6 +54,7 @@ jobs:
         if: steps.conferir.outputs.modo != 'nada'
         with:
           ref: dev
+          persist-credentials: false   # o código da dev não recebe o token
 
       - name: Versão testada
         id: versao
@@ -71,22 +78,42 @@ jobs:
         if: steps.conferir.outputs.modo != 'nada'
         run: python -m pytest tests -v
 
-      - name: Ensaio da permissão de publicar (cria e apaga uma branch temporária)
-        if: steps.conferir.outputs.modo == 'ensaio'
+  publicar:
+    needs: testar
+    if: needs.testar.outputs.modo == 'publicar' || needs.testar.outputs.modo == 'ensaio'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Conferir as regras da main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/ensaio-publicacao-virada -f sha="${{ steps.versao.outputs.sha }}" --jq .ref
+          regras=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" --jq 'length')
+          protegida=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.protected')
+          echo "Regras na main: $regras · protegida: $protegida"
+          if [ "$regras" != "0" ] || [ "$protegida" != "false" ]; then
+            echo "::error::A main tem regras ou proteção: o token deste workflow pode não conseguir juntar o PR $PR."
+            exit 1
+          fi
+
+      - name: Ensaio da permissão de escrita (cria e apaga uma branch temporária)
+        if: needs.testar.outputs.modo == 'ensaio'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/ensaio-publicacao-virada -f sha="${{ needs.testar.outputs.sha }}" --jq .ref
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/ensaio-publicacao-virada"
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"mergeable: \(.mergeable)"'
-          echo "Ensaio ok: o workflow tem permissão para juntar o PR $PR."
+          echo "Ensaio: o token escreve no repositório e a main não tem regras que bloqueiem a junção."
+          echo "A junção em si só acontece no dia; ela não é testada aqui."
 
       - name: Juntar o PR (publica no site oficial)
-        if: steps.conferir.outputs.modo == 'publicar'
+        if: needs.testar.outputs.modo == 'publicar'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # sha garante que só é publicada a versão que acabou de passar nos testes
           gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" \
-            -f merge_method=merge -f sha="${{ steps.versao.outputs.sha }}" \
+            -f merge_method=merge -f sha="${{ needs.testar.outputs.sha }}" \
             -f commit_title="Publica o visual novo 2027 (PR #$PR, agendado para 31/12 às 23:59)"
