@@ -281,6 +281,19 @@ def test_ministerios_e_musica(abrir):
     page, _ = abrir("ministerios.html")
     assert page.locator("#ministerios .a-card").count() == 6
     assert page.locator("#musica .record").count() == 2
+    # cada grupo de música tem a capa e o disco saindo dela, com o logo no centro do disco
+    assert page.locator("#musica .record .sleeve").count() == 2
+    assert page.locator("#musica .record .vinyl .label img").count() == 2
+
+
+@pytest.mark.parametrize("tela", ["celular", "computador"])
+def test_ministerios_com_logo_redondo_e_nome_ao_lado(abrir, tela):
+    page, problemas = abrir("ministerios.html", tela)
+    for cartao in page.locator("#ministerios .a-card").all():
+        logo, nome = cartao.locator(".pic").bounding_box(), cartao.locator("h3").bounding_box()
+        assert abs(logo["width"] - logo["height"]) <= 1          # redondo, não esticado
+        assert nome["x"] >= logo["x"] + logo["width"]             # o nome fica ao lado do logo
+    assert not problemas, "\n".join(problemas)
 
 
 # ---------- Congregações ----------

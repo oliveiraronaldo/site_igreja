@@ -270,25 +270,45 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
 .pillars{display:grid;gap:1rem}
 .pillars li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:1.2rem;padding:1.3rem 0;border-top:1px solid var(--line);color:var(--muted)}
 .pillars b{font-family:var(--display);font-weight:600;color:var(--text);font-size:1.05rem;letter-spacing:-.02em}
-.mins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
-.a-card{position:relative;display:block;border-radius:22px;overflow:hidden;text-decoration:none;background:var(--bg-2);border:1px solid var(--line);transition:transform .4s var(--ease),border-color .3s}
-.a-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28)}
-.a-card .pic{aspect-ratio:1;background:var(--c);overflow:hidden}
-.a-card .pic img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
-.a-card:hover .pic img{transform:scale(1.05)}
-.a-card .txt{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.2rem}
+/* Ministérios: cada um numa linha, com o logo redondo dentro de um anel do degradê */
+.mins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.a-card{display:flex;align-items:center;gap:1.1rem;padding:1.1rem 1.2rem 1.1rem 1.1rem;border-radius:22px;text-decoration:none;background:var(--bg-2);border:1px solid var(--line);transition:transform .4s var(--ease),border-color .3s,background .3s}
+.a-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3);background:var(--bg-3)}
+.a-card .pic{flex:none;width:84px;aspect-ratio:1;border-radius:50%;padding:3px;background:var(--grad)}
+.a-card .pic img{width:100%;height:100%;object-fit:cover;border-radius:50%;background:#000;border:3px solid var(--bg-2);transition:transform .7s var(--ease)}
+.a-card:hover .pic img{transform:rotate(-8deg)}
+.a-card .txt{flex:1;display:grid;gap:.2rem}
 .a-card h3{font-size:1.2rem}
-.a-card p{color:var(--muted);font-size:.92rem}
-.a-card .go{color:var(--muted)}
-.music{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
-.record{display:flex;align-items:center;gap:1.5rem;padding:1.5rem;border-radius:22px;background:var(--bg-2);border:1px solid var(--line);text-decoration:none;transition:border-color .3s}
-.record:hover{border-color:rgba(255,255,255,.3)}
-.disc{flex:none;width:clamp(100px,13vw,130px);aspect-ratio:1;border-radius:50%;padding:12px;background:repeating-radial-gradient(circle,#18121f 0 2px,#0d0912 2px 4px);box-shadow:0 0 0 1px var(--line);transition:transform 1.4s var(--ease)}
-.disc img{width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff}
-.record:hover .disc{transform:rotate(220deg)}
-.record small{color:var(--muted);font-size:.9rem}
-.record h3{font-size:1.35rem;margin:.2rem 0 .4rem}
-.record span.h{font-weight:600;font-size:.95rem;color:var(--amarelo)}
+.a-card p{color:var(--muted);font-size:.92rem;line-height:1.35}
+.a-card .go{color:var(--muted);font-size:1.1rem}
+
+/* Música: a capa do disco e o vinil saindo dela, como no site antigo */
+.music{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,4vw,3.5rem);padding-right:clamp(0rem,6vw,5rem)}
+.record{position:relative;display:block;aspect-ratio:1;text-decoration:none;color:#fff;isolation:isolate}
+.sleeve{position:relative;z-index:2;height:100%;border-radius:22px;overflow:hidden;padding:clamp(1.25rem,3vw,2rem);display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.8);transition:transform .6s var(--ease)}
+.sleeve::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.6;background:repeating-radial-gradient(circle at 110% 50%,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}
+.record.orq .sleeve{background:radial-gradient(ellipse at 15% 0%,rgba(123,51,224,.75),transparent 60%),linear-gradient(150deg,#2a1d47,#0f0a1a)}
+.record.louv .sleeve{background:radial-gradient(ellipse at 85% 5%,rgba(240,71,62,.7),transparent 58%),linear-gradient(150deg,#5a1638,#170914)}
+.side{align-self:flex-start;font-size:.82rem;font-weight:600;padding:.35rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.4)}
+.cover-logo{position:absolute;top:clamp(1.25rem,3vw,2rem);right:clamp(1.25rem,3vw,2rem);width:44%;aspect-ratio:1;object-fit:cover;border-radius:50%;clip-path:circle(47.5% at 50% 50%);transform:scale(1.05);filter:drop-shadow(0 14px 24px rgba(0,0,0,.5));transition:transform .6s var(--ease)}
+.record:hover .cover-logo{transform:scale(1.05) rotate(-6deg)}
+.sleeve-txt{display:grid;gap:.3rem}
+.r-kind{font-size:.9rem;color:rgba(255,255,255,.85)}
+.record h3{font-size:clamp(1.6rem,3.2vw,2.6rem);line-height:1;margin-bottom:.6rem}
+.record .h{display:inline-flex;align-items:center;gap:.55rem;font-weight:600;font-size:.95rem}
+.record .h b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--bg);font-size:.8rem;transition:transform .4s var(--ease)}
+.record:hover .h b{transform:rotate(45deg)}
+.vinyl{position:absolute;z-index:1;top:5%;right:5%;width:90%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 31%,rgba(255,255,255,.06) 31.5% 32%,transparent 32.5%),
+             repeating-radial-gradient(circle,#1c1624 0 1.5px,#2e2638 1.5px 3px);
+  box-shadow:0 20px 40px -18px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.14),inset 0 0 0 6px #0b0710;
+  transform:translateX(18%) rotate(0deg);transition:transform .9s var(--ease)}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 20%,rgba(255,255,255,.1) 25%,transparent 32% 70%,rgba(255,255,255,.08) 75%,transparent 82%)}
+.label{position:absolute;inset:31%;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 3px rgba(0,0,0,.6)}
+.label img{width:100%;height:100%;object-fit:cover;transform:scale(1.14)}
+.label::after{content:"";position:absolute;left:50%;top:50%;width:7%;height:7%;margin:-3.5% 0 0 -3.5%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.record:hover .vinyl,.record:focus-visible .vinyl{transform:translateX(42%) rotate(200deg)}
+.record:hover .sleeve{transform:translateX(-4%) rotate(-1.5deg)}
 .cg{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:1.25rem}
 .cg-list{display:grid;gap:.3rem;align-content:start}
 .cg-tab{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;font:500 1.02rem/1.2 var(--body);color:var(--text);background:none;border:1px solid transparent;border-radius:14px;padding:.85rem 1rem;cursor:pointer;transition:background .25s,color .25s}
@@ -367,7 +387,8 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
   .quote{position:static}
   .pixcard{justify-self:start}
   .mins{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .music{grid-template-columns:minmax(0,1fr)}
+  .music{grid-template-columns:minmax(0,1fr);padding-right:0;max-width:520px;gap:2.5rem}
+  .record{margin-right:16%}
   .cg{grid-template-columns:minmax(0,1fr)}
   .cg-list{display:flex;flex-wrap:wrap;gap:.4rem}
   .cg-tab{width:auto;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.05);border-radius:999px;padding:.6rem 1rem}
@@ -395,7 +416,12 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
   .teaser{gap:1rem}
   .teaser .arrow{width:44px;height:44px}
   .pillars li{grid-template-columns:minmax(0,1fr);gap:.4rem}
-  .record{flex-direction:column;align-items:flex-start}
+  .mins{grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .a-card .pic{width:68px}
+  .record{margin-right:20%}
+  .cover-logo{width:36%}
+  .vinyl{transform:translateX(26%)}
+  .record:hover .vinyl{transform:translateX(34%) rotate(120deg)}
   .f-row .grow{margin-left:0}
   .map{min-height:16rem}
   .next{border-radius:20px}
