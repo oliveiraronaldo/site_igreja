@@ -356,7 +356,8 @@ footer{padding:clamp(3.5rem,7vw,5rem) 0 2rem;border-top:1px solid var(--line)}
   .live{margin-left:auto}
   header{background:rgba(11,7,16,.9)}
   .hero-in{grid-template-columns:minmax(0,1fr);min-height:0;gap:2.5rem}
-  .facade{height:260px}
+  .facade{height:auto}
+  .facade .steps{height:260px} /* a legenda fica abaixo das barras, dentro da área do início */
   .facade figcaption{position:static;margin-top:.8rem}
   .visit,.give-in,.mission,.page-in,.ev-wrap{grid-template-columns:minmax(0,1fr)}
   .ev-wrap .head{position:static}

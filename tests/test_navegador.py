@@ -633,3 +633,14 @@ def test_icone_do_topo_centralizado_e_inteiro(abrir, pagina, tela):
     assert abs(m["dx"]) <= 8 and abs(m["dy"]) <= 8, m
     # e nenhuma parte branca encosta na borda redonda, que corta o que passa dela
     assert m["raio"] <= 0.9, m
+
+
+@pytest.mark.parametrize("tela", ["celular", "celular-pequeno", "computador"])
+def test_legenda_do_salmo_inteira_na_tela(abrir, tela):
+    # o versículo completo pode ocupar duas linhas no celular: não pode ser cortado pelo fim da área do início
+    page, problemas = abrir("index.html", tela)
+    legenda = page.locator(".facade figcaption").bounding_box()
+    inicio = page.locator(".hero").bounding_box()
+    assert legenda["y"] + legenda["height"] <= inicio["y"] + inicio["height"], (legenda, inicio)
+    assert legenda["x"] >= 0 and legenda["x"] + legenda["width"] <= page.viewport_size["width"]
+    assert not problemas, "\n".join(problemas)

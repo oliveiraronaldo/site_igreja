@@ -404,3 +404,10 @@ def test_pagina_avisa_que_e_escura(pagina):
     assert "color-scheme:dark;" in raiz
     bloco = re.search(r"@media \(prefers-color-scheme:dark\)\{(.*?)\n\}", css, re.S)
     assert bloco and "color-scheme:dark" in bloco.group(1), "Falta o bloco de estilos para o modo escuro"
+
+
+def test_salmo_122_completo_na_home():
+    # o título "Vamos à casa do Senhor." vem do Salmo 122:1; a legenda da fachada cita o versículo inteiro
+    with open(os.path.join(RAIZ, "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    assert "“Alegrei-me quando me disseram: Vamos à casa do Senhor.” · Salmos 122:1" in html
