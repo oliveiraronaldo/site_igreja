@@ -644,3 +644,11 @@ def test_legenda_do_salmo_inteira_na_tela(abrir, tela):
     assert legenda["y"] + legenda["height"] <= inicio["y"] + inicio["height"], (legenda, inicio)
     assert legenda["x"] >= 0 and legenda["x"] + legenda["width"] <= page.viewport_size["width"]
     assert not problemas, "\n".join(problemas)
+
+
+def test_salmo_da_fachada_e_lido_pelo_leitor_de_tela(abrir):
+    # a foto é uma imagem com descrição, e a legenda com o versículo continua sendo texto
+    page, _ = abrir("index.html", "celular")
+    arvore = page.locator(".facade").aria_snapshot()
+    assert 'img "Fachada do templo' in arvore
+    assert "Alegrei-me quando me disseram: Vamos à casa do Senhor." in arvore

@@ -19,6 +19,8 @@
   --amarelo:#f5b53d;
   --grad:linear-gradient(90deg,#7b33e0 0%,#d4339f 34%,#f0473e 66%,#f5a43a 100%);
   --grad-v:linear-gradient(180deg,#d4339f 0%,#f0473e 50%,#f5b53d 100%);
+  /* degradê sem os tons claros do fim: fundo de textos brancos pequenos (contraste acima de 4,5:1) */
+  --grad-escuro:linear-gradient(90deg,#6c2bd9,#b42f8a 55%,#c2352c);
   --display:"Unbounded",system-ui,sans-serif;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
@@ -64,7 +66,7 @@ nav a:hover::after,nav a.active::after,nav a[aria-current]::after{transform:scal
 .live:hover{background:rgba(255,255,255,.08);border-color:#fff}
 .live:active{transform:scale(.97)}
 .live-dot{width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
-.live.is-live{background:var(--grad);border-color:transparent;color:#fff}
+.live.is-live{background:var(--grad-escuro);border-color:transparent;color:#fff}
 .live.is-live .live-dot{width:8px;height:8px;border:0;border-radius:50%;background:#fff;animation:pulso 1.6s infinite}
 @keyframes pulso{50%{opacity:.25}}
 .burger{display:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;cursor:pointer;position:relative}
@@ -153,7 +155,7 @@ a:hover .go.out{transform:translate(3px,-3px)}
 .ev-card:hover .ev-art img{transform:scale(1.03)}
 .ev-body{display:grid;gap:.45rem;padding:1.25rem 1.3rem 1.35rem;flex:1}
 .ev-when{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .6rem;font-size:.92rem;color:var(--muted)}
-.ev-falta{font-size:.8rem;font-weight:600;padding:.25rem .7rem;border-radius:999px;background:var(--grad);color:#fff;white-space:nowrap}
+.ev-falta{font-size:.8rem;font-weight:600;padding:.25rem .7rem;border-radius:999px;background:var(--grad-escuro);color:#fff;white-space:nowrap}
 .ev-card h3{font-size:1.35rem;margin-top:.2rem}
 .ev-local{color:var(--text);opacity:.85;font-size:.95rem}
 .ev-txt{color:var(--muted);font-size:.95rem}

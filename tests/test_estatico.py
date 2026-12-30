@@ -411,3 +411,34 @@ def test_salmo_122_completo_na_home():
     with open(os.path.join(RAIZ, "index.html"), encoding="utf-8") as f:
         html = f.read()
     assert "“Alegrei-me quando me disseram: Vamos à casa do Senhor.” · Salmos 122:1" in html
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_nome_do_link_do_topo_inclui_o_texto_visivel(pagina):
+    # o leitor de tela anuncia o aria-label; ele precisa conter o que a pessoa vê ("AD Missão Ituiutaba")
+    with open(os.path.join(RAIZ, pagina), encoding="utf-8") as f:
+        html = f.read()
+    m = re.search(r'<a class="mark"[^>]*aria-label="([^"]*)"', html)
+    assert m and m.group(1).startswith("AD Missão Ituiutaba"), m and m.group(1)
+
+
+def _contraste_com_branco(hexa):
+    def canal(x):
+        x /= 255
+        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hexa[i:i + 2], 16) for i in (1, 3, 5))
+    lum = 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+    return 1.05 / (lum + 0.05)
+
+
+def test_texto_branco_sobre_degrade_legivel():
+    # a etiqueta "Amanhã"/"Faltam N dias" dos eventos e o botão "Ao vivo agora" têm texto branco sobre degradê:
+    # usam o degradê escuro, e cada cor dele tem contraste de pelo menos 4,5:1 com o branco
+    with open(os.path.join(RAIZ, "style.css"), encoding="utf-8") as f:
+        css = f.read()
+    for regra in (".ev-falta{", ".live.is-live{"):
+        corpo = css.split(regra, 1)[1].split("}", 1)[0]
+        assert "background:var(--grad-escuro)" in corpo, regra
+    escuro = re.search(r"--grad-escuro:([^;]+);", css).group(1)
+    for cor in re.findall(r"#[0-9a-fA-F]{6}", escuro):
+        assert _contraste_com_branco(cor) >= 4.5, cor
