@@ -7,6 +7,7 @@
 // ---------- Programação semanal (0 = domingo) ----------
 // Para alterar horários, edite apenas a lista CULTOS abaixo.
 var DIAS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 var CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 var CULTOS = [
   { d: 0, h: "09:00", n: "EBD – Escola Bíblica Dominical" },
@@ -115,24 +116,41 @@ function $(id) { return document.getElementById(id); }
 })();
 
 // ---------- Próximo culto (home) ----------
+// Num dia com evento da agenda (EVENTOS), o evento toma o lugar dos cultos da
+// semana daquele dia: o cartão mostra o evento, e não o culto de costume.
+function diaIso(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function eventoDoDia(iso) {
+  for (var i = 0; i < EVENTOS.length; i++) {
+    var e = EVENTOS[i];
+    if (e.data <= iso && iso <= (e.ate || e.data)) return e;
+  }
+  return null;
+}
 function atualizarProximo() {
   if (!$("nextName")) return;
   var agora = new Date();
   var minAgora = agora.getHours() * 60 + agora.getMinutes();
-  var melhor = null, menor = Infinity;
-  CULTOS.forEach(function (c, i) {
-    var p = c.h.split(":"), min = +p[0] * 60 + +p[1];
-    var dif = ((c.d - agora.getDay() + 7) % 7) * 1440 + min - minAgora;
-    if (dif < 0) dif += 7 * 1440;
-    if (dif < menor) { menor = dif; melhor = c; }
-  });
+  var melhor = null, menor = Infinity, k = 0;
+  // olha dia a dia, de hoje em diante, até achar o primeiro culto ou evento que ainda não começou
+  for (; k < 400 && !melhor; k++) {
+    var dia = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + k);
+    var ev = eventoDoDia(diaIso(dia));
+    var doDia = ev ? [{ n: ev.titulo, h: ev.hora }] : CULTOS.filter(function (c) { return c.d === dia.getDay(); });
+    doDia.forEach(function (c) {
+      var p = c.h.split(":"), dif = k * 1440 + +p[0] * 60 + +p[1] - minAgora;
+      if (dif >= 0 && dif < menor) { menor = dif; melhor = { n: c.n, h: c.h, dia: dia }; }
+    });
+  }
   if (!melhor) return;
-  var hojeMesmo = melhor.d === agora.getDay() && menor < 1440;
-  var amanha = !hojeMesmo && melhor.d === (agora.getDay() + 1) % 7 && menor < 2880;
+  var dias = k - 1;  // quantos dias à frente
+  var quando = dias === 0 ? "Hoje" : dias === 1 ? "Amanhã" : dias < 7 ? DIAS[melhor.dia.getDay()]
+    : melhor.dia.getDate() + " de " + MESES[melhor.dia.getMonth()];
 
-  $("nextLabel").textContent = hojeMesmo ? "Hoje" : "Próximo culto";
+  $("nextLabel").textContent = dias === 0 ? "Hoje" : "Próximo culto";
   $("nextName").textContent = melhor.n;
-  $("nextWhen").textContent = (hojeMesmo ? "Hoje" : amanha ? "Amanhã" : DIAS[melhor.d]) + " · " + melhor.h;
+  $("nextWhen").textContent = quando + " · " + melhor.h;
 
   var falta = "";
   if (menor === 0) falta = "começando agora";
@@ -148,7 +166,6 @@ if ($("nextName")) {
 }
 
 // ---------- Agenda (home) ----------
-var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 // Dia de hoje em Brasília (AAAA-MM-DD), qualquer que seja o fuso do aparelho de quem abre
 function hojeEmBrasilia() {
   var p = {};

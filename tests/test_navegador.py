@@ -218,6 +218,38 @@ def test_proximo_culto(abrir, agora, rotulo, nome, quando, falta):
     assert not problemas, "\n".join(problemas)
 
 
+
+ARTE_VIRADA = "./assets/eventos/2026-12-31-culto-da-virada.webp"
+EVENTOS_NO_LUGAR_DO_CULTO = [
+    {"titulo": "Culto da Virada", "data": "2026-12-31", "hora": "21:30", "local": "Templo sede", "arte": ARTE_VIRADA,
+     "alt": "Arte de exemplo do Culto da Virada"},
+    {"titulo": "Congresso de Jovens", "data": "2027-01-08", "ate": "2027-01-10", "hora": "19:00", "local": "Templo sede",
+     "arte": ARTE_VIRADA, "alt": "Arte de exemplo do congresso"},
+]
+
+
+@pytest.mark.parametrize(
+    "agora, rotulo, nome, quando, falta",
+    [
+        # quarta 30/12 de madrugada: quinta seria Culto Fé, mas o dia 31 é do Culto da Virada
+        (datetime.datetime(2026, 12, 30, 0, 21, tzinfo=FUSO), "Próximo culto", "Culto da Virada", "Amanhã · 21:30", ""),
+        # quinta 31/12 às 18:00: o Culto Fé das 19:30 não acontece, o próximo é a Virada
+        (datetime.datetime(2026, 12, 31, 18, 0, tzinfo=FUSO), "Hoje", "Culto da Virada", "Hoje · 21:30", "em 3h 30min"),
+        # depois da Virada: volta a programação da semana (EBD de domingo)
+        (datetime.datetime(2026, 12, 31, 22, 0, tzinfo=FUSO), "Próximo culto", "EBD – Escola Bíblica Dominical", "Domingo · 09:00", ""),
+        # evento de vários dias: o domingo 10/01 é do congresso, no lugar da EBD e dos cultos de celebração
+        (datetime.datetime(2027, 1, 9, 20, 0, tzinfo=FUSO), "Próximo culto", "Congresso de Jovens", "Amanhã · 19:00", "em 23h 0min"),
+    ],
+)
+def test_proximo_culto_quando_tem_evento(abrir, agora, rotulo, nome, quando, falta):
+    page, problemas = abrir("index.html", agora=agora, eventos=EVENTOS_NO_LUGAR_DO_CULTO)
+    assert page.locator("#nextLabel").text_content().strip() == rotulo
+    assert page.locator("#nextName").text_content().strip() == nome
+    assert page.locator("#nextWhen").text_content().strip() == quando
+    assert page.locator("#nextIn").text_content().strip() == falta
+    assert not problemas, "\n".join(problemas)
+
+
 @pytest.mark.parametrize("tela, dias", [
     ("celular", ["Domingo", "Segunda", "Terça", "Quinta"]),
     ("celular-pequeno", ["Domingo", "Segunda", "Terça", "Quinta"]),
