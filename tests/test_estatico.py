@@ -444,3 +444,14 @@ def test_texto_branco_sobre_degrade_legivel():
     assert cores, "--grad-escuro deve usar cores hexadecimais de 6 dígitos"
     for cor in cores:
         assert _contraste_com_branco(cor) >= 4.5, cor
+
+
+def test_nomes_dos_ministerios():
+    # descrições pedidas pelo Ronaldo em 30/12/2026
+    with open(os.path.join(RAIZ, "ministerios.html"), encoding="utf-8") as f:
+        html = f.read()
+    pares = re.findall(r"<h3>([^<]+)</h3><p>([^<]+)</p>", html)
+    assert pares == [
+        ("Kids", "Missão Kids"), ("Teens", "Missão Teens"), ("Jovem", "Missão Jovem"),
+        ("Mulheres", "Missão com Mulheres"), ("Homens", "Missão com Homens"), ("Melhor Idade", "Missão Melhor Idade"),
+    ]
