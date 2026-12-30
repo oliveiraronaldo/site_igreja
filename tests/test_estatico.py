@@ -440,5 +440,7 @@ def test_texto_branco_sobre_degrade_legivel():
         corpo = css.split(regra, 1)[1].split("}", 1)[0]
         assert "background:var(--grad-escuro)" in corpo, regra
     escuro = re.search(r"--grad-escuro:([^;]+);", css).group(1)
-    for cor in re.findall(r"#[0-9a-fA-F]{6}", escuro):
+    cores = re.findall(r"#[0-9a-fA-F]{6}", escuro)
+    assert cores, "--grad-escuro deve usar cores hexadecimais de 6 dígitos"
+    for cor in cores:
         assert _contraste_com_branco(cor) >= 4.5, cor
