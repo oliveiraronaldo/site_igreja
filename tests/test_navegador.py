@@ -365,6 +365,13 @@ def test_congregacoes_teclado(abrir):
         (datetime.datetime(2026, 11, 22, 20, 45, tzinfo=FUSO), True),   # domingo, culto em andamento
         (datetime.datetime(2026, 11, 22, 21, 31, tzinfo=FUSO), False),  # domingo, depois do culto
         (datetime.datetime(2026, 11, 18, 10, 0, tzinfo=FUSO), False),   # quarta de manhã, sem culto
+        # só os cultos de domingo e terça às 19:30 têm transmissão
+        (datetime.datetime(2026, 11, 17, 19, 25, tzinfo=FUSO), True),   # terça, 5 min antes do Culto da Palavra
+        (datetime.datetime(2026, 11, 17, 21, 0, tzinfo=FUSO), True),    # terça, culto em andamento
+        (datetime.datetime(2026, 11, 22, 17, 45, tzinfo=FUSO), False),  # domingo 17:30, culto sem live
+        (datetime.datetime(2026, 11, 22, 9, 30, tzinfo=FUSO), False),   # domingo, EBD sem live
+        (datetime.datetime(2026, 11, 16, 19, 45, tzinfo=FUSO), False),  # segunda, Círculo de Oração sem live
+        (datetime.datetime(2026, 11, 19, 19, 45, tzinfo=FUSO), False),  # quinta, Culto Fé sem live
     ],
 )
 @pytest.mark.parametrize("pagina", ["index.html", "congregacoes.html"])

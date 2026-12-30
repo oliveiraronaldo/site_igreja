@@ -6,15 +6,16 @@
 
 // ---------- Programação semanal (0 = domingo) ----------
 // Para alterar horários, edite apenas a lista CULTOS abaixo.
+// live: true marca os cultos transmitidos no YouTube (o botão do topo vira "Ao vivo agora").
 var DIAS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 var CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 var CULTOS = [
   { d: 0, h: "09:00", n: "EBD – Escola Bíblica Dominical" },
   { d: 0, h: "17:30", n: "Culto de Celebração" },
-  { d: 0, h: "19:30", n: "Culto de Celebração" },
+  { d: 0, h: "19:30", n: "Culto de Celebração", live: true },
   { d: 1, h: "19:30", n: "Círculo de Oração" },
-  { d: 2, h: "19:30", n: "Culto da Palavra" },
+  { d: 2, h: "19:30", n: "Culto da Palavra", live: true },
   { d: 4, h: "19:30", n: "Culto Fé" },
 ];
 
@@ -273,9 +274,11 @@ if ($("evCartoes")) desenharAgenda();
 // Fora do horário: "Assistir" (vídeos do canal). Dos 10 min antes do início
 // até 2 h depois de um culto da lista CULTOS: "Ao vivo agora" (página /live).
 var CANAL = "https://www.youtube.com/@assembleiadedeus.ituiutaba";
+// Só os cultos com live (domingo e terça, 19:30): de 10 min antes até 2 h depois do início
 function cultoAgora() {
   var agora = new Date(), minAgora = agora.getHours() * 60 + agora.getMinutes();
   return CULTOS.some(function (c) {
+    if (!c.live) return false;
     var p = c.h.split(":"), inicio = +p[0] * 60 + +p[1];
     return c.d === agora.getDay() && minAgora >= inicio - 10 && minAgora < inicio + 120;
   });
