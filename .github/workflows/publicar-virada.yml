@@ -1,0 +1,92 @@
+# Publica o visual novo no site oficial: junta o PR 10 (dev -> main) às 23:59 de
+# 31/12/2026, horário de Brasília. Pedido do Ronaldo em 30/12/2026.
+#
+# Uso único: só junta no dia 01/01/2027 (UTC). Antes de juntar, roda todos os
+# testes na versão da dev; se algum falhar, não publica nada.
+# O agendamento do GitHub pode atrasar alguns minutos.
+#
+# Para cancelar: feche o PR 10, ou apague este arquivo da main.
+name: Publicar visual novo (31/12 às 23:59)
+
+on:
+  schedule:
+    - cron: "59 2 1 1 *"   # 02:59 UTC de 1º de janeiro = 23:59 de 31/12 em Brasília
+  push:
+    branches: [main]
+    paths: [.github/workflows/publicar-virada.yml]   # ensaio quando este arquivo muda: não publica
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  PR: "10"
+  DIA: "2027-01-01"
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir o dia e o PR
+        id: conferir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          estado=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"\(.state) \(.base.ref) \(.head.ref)"')
+          echo "PR $PR: $estado"
+          if [ "$estado" != "open main dev" ]; then
+            echo "O PR $PR não está aberto da dev para a main. Nada a fazer."
+            echo "modo=nada" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u +%F)" = "$DIA" ]; then
+            echo "modo=publicar" >> "$GITHUB_OUTPUT"
+          else
+            echo "Hoje não é o dia da publicação: só um ensaio, sem juntar."
+            echo "modo=ensaio" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.conferir.outputs.modo != 'nada'
+        with:
+          ref: dev
+
+      - name: Versão testada
+        id: versao
+        if: steps.conferir.outputs.modo != 'nada'
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.conferir.outputs.modo != 'nada'
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Instalar dependências
+        if: steps.conferir.outputs.modo != 'nada'
+        run: |
+          pip install -r tests/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Rodar testes
+        if: steps.conferir.outputs.modo != 'nada'
+        run: python -m pytest tests -v
+
+      - name: Ensaio da permissão de publicar (cria e apaga uma branch temporária)
+        if: steps.conferir.outputs.modo == 'ensaio'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/ensaio-publicacao-virada -f sha="${{ steps.versao.outputs.sha }}" --jq .ref
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/ensaio-publicacao-virada"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"mergeable: \(.mergeable)"'
+          echo "Ensaio ok: o workflow tem permissão para juntar o PR $PR."
+
+      - name: Juntar o PR (publica no site oficial)
+        if: steps.conferir.outputs.modo == 'publicar'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # sha garante que só é publicada a versão que acabou de passar nos testes
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" \
+            -f merge_method=merge -f sha="${{ steps.versao.outputs.sha }}" \
+            -f commit_title="Publica o visual novo 2027 (PR #$PR, agendado para 31/12 às 23:59)"
