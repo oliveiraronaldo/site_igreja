@@ -452,6 +452,6 @@ def test_nomes_dos_ministerios():
         html = f.read()
     pares = re.findall(r"<h3>([^<]+)</h3><p>([^<]+)</p>", html)
     assert pares == [
-        ("Crianças", "Missão Kids"), ("Adolescentes", "Missão Teens"), ("Jovem", "Missão Jovem"),
+        ("Crianças", "Missão Kids"), ("Adolescentes", "Missão Teens"), ("Jovens", "Missão Jovem"),
         ("Mulheres", "Missão com Mulheres"), ("Homens", "Missão com Homens"), ("Melhor Idade", "Missão Melhor Idade 50+"),
     ]
