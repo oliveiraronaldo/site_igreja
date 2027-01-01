@@ -665,3 +665,34 @@ def test_salmo_da_fachada_e_lido_pelo_leitor_de_tela(abrir):
     arvore = page.locator(".facade").aria_snapshot()
     assert 'img "Fachada do templo' in arvore
     assert "Alegrei-me quando me disseram: Vamos à casa do Senhor." in arvore
+
+
+@pytest.mark.parametrize("tela", ["celular-pequeno", "celular", "computador"])
+def test_icone_do_instagram_inteiro_em_todas_as_congregacoes(abrir, tela):
+    # O @ comprido (ex.: Alvorada) apertava o ícone até sumir no celular.
+    page, problemas = abrir("congregacoes.html", tela)
+    for _, nome, _, _ in CONGREGACOES:
+        page.locator(".cg-tab", has_text=nome).click()
+        botao = page.locator("#cgPanel a.cg-insta")
+        icone = botao.locator("img").bounding_box()
+        assert icone["width"] >= 19 and abs(icone["width"] - icone["height"]) <= 1, "%s: ícone %sx%s" % (nome, icone["width"], icone["height"])
+        caixa, painel = botao.bounding_box(), page.locator("#cgPanel .cg-info").bounding_box()
+        assert caixa["x"] + caixa["width"] <= painel["x"] + painel["width"] + 1, "%s: botão sai do painel" % nome
+        assert botao.evaluate("a => a.scrollWidth <= a.clientWidth + 1"), "%s: o @ vaza do botão" % nome
+    assert not problemas, "\n".join(problemas)
+
+
+@pytest.mark.parametrize("tela", ["celular-pequeno", "celular", "tablet", "computador"])
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_imagens_dos_links_sem_distorcer(abrir, pagina, tela):
+    # Ícones e logos dentro de links e botões mantêm a proporção (não ficam esticados).
+    page, problemas = abrir(pagina, tela)
+    tortas = page.evaluate(
+        """() => [...document.querySelectorAll('a img, button img')].filter(i => {
+             const r = i.getBoundingClientRect(), w = +i.getAttribute('width'), h = +i.getAttribute('height');
+             if (!r.height || !w || !h || i.closest('[hidden]')) return false;
+             return Math.abs((r.width / r.height) / (w / h) - 1) > 0.05;
+           }).map(i => i.getAttribute('src') + ' ' + Math.round(i.getBoundingClientRect().width) + 'x' + Math.round(i.getBoundingClientRect().height))"""
+    )
+    assert not tortas, "Imagens distorcidas: %s" % tortas
+    assert not problemas, "\n".join(problemas)

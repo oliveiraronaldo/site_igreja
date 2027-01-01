@@ -377,7 +377,7 @@ if ($("liveBtn")) {
         '<div class="cg-actions">' +
           (c.instagram
             ? '<a class="btn main cg-insta" href="https://www.instagram.com/' + c.instagram + '/" target="_blank" rel="noopener">' +
-              '<img src="./assets/instagram.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /> @' + c.instagram + "</a>"
+              '<img src="./assets/instagram.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /> <span>@' + c.instagram + "</span></a>"
             : "") +
           '<a class="btn line" href="' + mapa + '" target="_blank" rel="noopener">Como chegar <span class="go out" aria-hidden="true">↗</span></a>' +
         "</div>" +
