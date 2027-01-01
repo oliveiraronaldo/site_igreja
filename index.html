@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Assembleia de Deus Missão – Ituiutaba, MG</title>
     <meta name="description" content="Assembleia de Deus Missão em Ituiutaba, MG. Horários dos cultos, como chegar, transmissões ao vivo e contribuições." />
-    <meta name="theme-color" content="#f3ece0" />
+    <meta name="theme-color" content="#0b0710" />
+    <meta name="color-scheme" content="dark" />
     <link rel="canonical" href="https://www.assembleiadedeusituiutaba.com/" />
     <!-- Prévia do link no WhatsApp, Facebook e Google -->
     <meta property="og:type" content="website" />
@@ -44,241 +45,207 @@
     <link rel="icon" type="image/png" href="./assets/icone.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="./assets/fachada.webp" />
     <link rel="stylesheet" href="style.css" />
-    <script>document.documentElement.classList.add("js");</script>
+    <script>document.documentElement.classList.add("js", "anima");</script>
   </head>
   <body class="page-home">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-    <div class="grain" aria-hidden="true"></div>
-
-    <!-- ============ Cabeçalho (igual em todas as páginas) ============ -->
     <header id="topo">
-      <a class="mark" href="#inicio" aria-label="Início">
-        <span class="mark-logo"><img width="192" height="192" decoding="async" src="./assets/logo.webp" alt="" /></span>
-        <span class="mark-text">AD <i>Missão</i></span>
-      </a>
-      <nav id="menu" aria-label="Principal">
-        <a href="#cultos">Cultos</a>
-        <a href="#visite">Visite</a>
-        <a href="#midia">Mídia</a>
-        <a href="#ofertas">Ofertas</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="quem-somos">Quem somos</a>
-        <a href="ministerios">Ministérios</a>
-        <a href="congregacoes">Congregações</a>
-      </nav>
-      <a class="live" id="liveBtn" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/streams" target="_blank" rel="noopener">
-        <span class="live-dot" aria-hidden="true"></span> <span class="live-label">Assistir</span>
-      </a>
-      <button class="burger" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
+      <div class="bar">
+        <a class="mark" href="#inicio" aria-label="AD Missão Ituiutaba, início">
+          <img width="192" height="192" decoding="async" src="./assets/logo-topo.webp" alt="" />
+          <span>AD Missão<br />Ituiutaba</span>
+        </a>
+        <nav id="menu" aria-label="Principal">
+          <a href="#cultos">Cultos</a>
+          <a href="#visite">Visite</a>
+          <a href="#midia">Mídia</a>
+          <a href="#ofertas">Ofertas</a>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <a href="quem-somos">Quem somos</a>
+          <a href="ministerios">Ministérios</a>
+          <a href="congregacoes">Congregações</a>
+        </nav>
+        <a class="live" id="liveBtn" href="https://www.youtube.com/@assembleiadedeus.ituiutaba/streams" target="_blank" rel="noopener">
+          <span class="live-dot" aria-hidden="true"></span> <span class="live-label">Assistir</span>
+        </a>
+        <button class="burger" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
+      </div>
     </header>
-
     <main id="conteudo">
-      <!-- ============ Início ============ -->
-      <section class="hero" id="inicio">
-        <div class="hero-copy">
-          <p class="tag"><span>✦</span> Ituiutaba — Minas Gerais</p>
-          <h1>
-            <span class="l1">Vamos à</span>
-            <span class="l2"><em>casa</em> do</span>
-            <span class="l3">Senhor.</span>
-          </h1>
-          <p class="hero-sub">
-            Somos a <strong>Assembleia de Deus Missão</strong> em Ituiutaba: a igreja de fé e amor,
-            guiando almas à verdade do Evangelho de Jesus Cristo. Venha nos visitar e celebrar conosco!
-          </p>
-          <div class="hero-cta">
-            <a class="pill dark" href="#cultos">Ver horários dos cultos <span>↓</span></a>
-            <a class="hero-link" href="#visite">Como chegar <span>→</span></a>
-          </div>
-        </div>
-
-        <!-- No celular, o CSS reorganiza: título, texto, próximo culto, botão e, por fim, a foto -->
-        <div class="hero-art">
-          <div class="arch-wrap">
-            <div class="arch">
-              <img width="1031" height="577" fetchpriority="high" decoding="async" src="./assets/fachada.webp" alt="Fachada do templo da Assembleia de Deus Missão em Ituiutaba" />
+      <section class="hero grain" id="inicio">
+        <div class="wrap hero-in">
+          <div>
+            <p class="place">Ituiutaba, Minas Gerais</p>
+            <h1><span>Vamos à</span> <span>casa do</span> <span class="grad-text">Senhor.</span></h1>
+            <p class="sub">Somos a <strong>Assembleia de Deus Missão</strong> em Ituiutaba: a igreja de fé e amor, guiando almas à verdade do Evangelho de Jesus Cristo. Venha nos visitar e celebrar conosco!</p>
+            <div class="cta">
+              <a class="btn main" href="#cultos">Ver horários dos cultos <span class="go down" aria-hidden="true">↓</span></a>
+              <a class="btn line" href="#visite">Como chegar</a>
             </div>
-            <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
-              <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-              <text><textPath href="#circ">ALEGREI-ME QUANDO ME DISSERAM ✦ SALMOS 122:1 ✦ </textPath></text>
-            </svg>
-          </div>
-          <div class="ticket" aria-live="polite">
-            <div class="ticket-top">
-              <span id="nextLabel">Próximo culto</span>
-              <span class="ticket-no">Nº <b id="nextNo">01</b></span>
-            </div>
-            <strong id="nextName">Culto de Celebração</strong>
-            <div class="ticket-row">
-              <span id="nextWhen">Domingo · 17:30</span>
-              <span id="nextIn" class="ticket-in"></span>
+            <div class="next" aria-live="polite">
+              <span class="next-bar" aria-hidden="true"></span>
+              <span class="next-txt"><small id="nextLabel">Próximo culto</small><strong id="nextName">Culto de Celebração</strong></span>
+              <span class="next-txt"><small id="nextWhen">Domingo · 17:30</small><span class="next-in" id="nextIn"></span></span>
             </div>
           </div>
+          <figure class="facade">
+            <div class="steps" role="img" aria-label="Fachada do templo da Assembleia de Deus Missão em Ituiutaba, vista através de barras coloridas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <figcaption>“Alegrei-me quando me disseram: Vamos à casa do Senhor.” · Salmos 122:1</figcaption>
+          </figure>
         </div>
       </section>
 
-      <!-- ============ Agenda: próximos eventos (lista EVENTOS no script.js) ============ -->
+      <!-- ============ Próximos eventos (lista EVENTOS no script.js) ============ -->
       <!-- Fica escondida até o script achar um evento que ainda vai acontecer -->
       <section class="sec" id="agenda" hidden>
-        <div class="sec-head">
-          <span class="num">✦</span>
-          <h2>Próximos<br /><em>eventos</em></h2>
-          <p>Eventos especiais da igreja, além dos cultos da semana. Venha e traga alguém.</p>
-        </div>
-        <ul class="ev-cartoes" id="evCartoes" aria-label="Próximos eventos"></ul>
-        <!-- No celular os cartões viram carrossel; os pontinhos levam a cada evento -->
-        <div class="ev-pontos" id="evPontos" hidden></div>
-      </section>
-
-      <!-- ============ Cultos ============ -->
-      <section class="sec" id="cultos">
-        <div class="sec-head">
-          <span class="num">01</span>
-          <h2>A semana<br /><em>na casa de Deus</em></h2>
-          <p>Toda a programação em um só lugar. O dia de hoje aparece em destaque.</p>
-        </div>
-        <div class="week" id="board"></div>
-      </section>
-
-      <!-- ============ Visite ============ -->
-      <section class="sec" id="visite">
-        <div class="sec-head">
-          <span class="num">02</span>
-          <h2>As portas<br /><em>estão abertas</em></h2>
-          <p>Estamos em Ituiutaba, MG. Será uma alegria receber você.</p>
-        </div>
-        <div class="visit">
-          <div class="map">
-            <iframe
-              title="Mapa da Assembleia de Deus Missão em Ituiutaba"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3772.7930033933885!2d-49.46996198831055!3d-18.984747009498797!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94a231c1dc5e3fe1%3A0xe89d07437d5158a1!2sAssembleia%20de%20Deus%20Miss%C3%A3o%20Ituiutaba!5e0!3m2!1spt-BR!2sbr!4v1794620904179!5m2!1spt-BR!2sbr"
-              allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          </div>
-          <div class="visit-card">
-            <h3>Primeira vez?</h3>
-            <ul>
-              <li><b>Chegue cedo</b> — 10 minutos antes é o ideal.</li>
-              <li><b>Venha como está</b> — não há código de vestimenta.</li>
-              <li><b>Traga a família</b> — temos programação para as crianças.</li>
-            </ul>
-            <a class="pill dark" href="https://www.google.com/maps/search/?api=1&amp;query=Assembleia+de+Deus+Miss%C3%A3o+Ituiutaba" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>
-            <a class="cong-link" href="congregacoes">Mora em outro bairro? <b>Veja nossas congregações →</b></a>
-          </div>
-        </div>
-      </section>
-      <!-- ============ Chamadas para Quem somos, Ministérios e Congregações ============ -->
-      <div class="sec teaser-wrap">
-        <a class="teaser" href="quem-somos">
-          <span class="faces" aria-hidden="true"><img width="192" height="192" decoding="async" src="./assets/logo.webp" alt="" style="background:var(--ink)" /></span>
-          <span class="teaser-text">
-            <b>Uma igreja feita de gerações.</b>
-            Nascida de um chamado missionário e construída pelas mãos das famílias de Ituiutaba. Conheça nossa história.
-          </span>
-          <span class="pill dark">Quem somos <span>→</span></span>
-        </a>
-
-        <a class="teaser" href="ministerios">
-          <span class="faces" aria-hidden="true">
-            <img width="318" height="320" loading="lazy" decoding="async" src="./assets/missaokids.webp" alt="" /><img width="317" height="320" loading="lazy" decoding="async" src="./assets/missaoteens.webp" alt="" /><img width="320" height="319" loading="lazy" decoding="async" src="./assets/missaojovem.webp" alt="" /><img width="317" height="320" loading="lazy" decoding="async" src="./assets/missaomulheres.webp" alt="" /><img width="316" height="320" loading="lazy" decoding="async" src="./assets/missaohomens.webp" alt="" /><img width="320" height="317" loading="lazy" decoding="async" src="./assets/melhoridade.webp" alt="" /><img width="544" height="560" loading="lazy" decoding="async" src="./assets/orquestra.webp" alt="" /><img width="549" height="560" loading="lazy" decoding="async" src="./assets/louvor.webp" alt="" />
-          </span>
-          <span class="teaser-text">
-            <b>Há um lugar para você.</b>
-            Crianças, adolescentes, jovens, mulheres, homens, melhor idade, orquestra e louvor.
-          </span>
-          <span class="pill dark">Conheça os ministérios <span>→</span></span>
-        </a>
-
-        <!-- ============ Chamada para Congregações ============ -->
-        <a class="teaser" href="congregacoes">
-          <span class="pins" aria-hidden="true">
-            <span style="--c:#c4522a">B</span><span style="--c:#e8ad3c;--t:#1c1712">N</span><span style="--c:#1c1712">J</span><span style="--c:#7a6e60">A</span><span style="--c:#3a322a">P</span>
-          </span>
-          <span class="teaser-text">
-            <b>Também estamos no seu bairro.</b>
-            Congregações no Bairro Brasil, Natal, Junqueira, Alvorada e Pirapitinga.
-          </span>
-          <span class="pill dark">Veja as congregações <span>→</span></span>
-        </a>
-      </div>
-
-      <!-- ============ Mídia ============ -->
-      <section class="sec" id="midia">
-        <div class="sec-head">
-          <span class="num">03</span>
-          <h2>Perto de você,<br /><em>onde estiver</em></h2>
-          <p>Assista, acompanhe e receba os avisos da igreja.</p>
-        </div>
-        <ul class="index">
-          <li>
-            <a href="https://www.youtube.com/@assembleiadedeus.ituiutaba" target="_blank" rel="noopener noreferrer">
-              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/youtube.webp" alt="" />
-              <span class="i-name">YouTube</span>
-              <span class="i-desc">Cultos ao vivo e mensagens gravadas</span>
-              <span class="i-arrow">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.instagram.com/assembleiadedeus.ituiutaba" target="_blank" rel="noopener noreferrer">
-              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/instagram.webp" alt="" />
-              <span class="i-name">Instagram</span>
-              <span class="i-desc">@assembleiadedeus.ituiutaba</span>
-              <span class="i-arrow">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://chat.whatsapp.com/AYAnTS1vn7K410V5juhOML?s=sw&amp;p=i&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener noreferrer">
-              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/whatsapp.webp" alt="" />
-              <span class="i-name">WhatsApp</span>
-              <span class="i-desc">Grupo informativo da igreja</span>
-              <span class="i-arrow">→</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <!-- ============ Ofertas ============ -->
-      <section class="give" id="ofertas">
-        <div class="give-in">
-          <div class="give-copy">
-            <span class="num light">04</span>
-            <h2>Semeie com<br /><em>alegria</em></h2>
-            <blockquote>
-              “Cada um contribua segundo propôs no seu coração; não com tristeza, ou por necessidade.”
-              <cite>2 Coríntios 9:7</cite>
-            </blockquote>
-          </div>
-          <div class="pixcard">
-            <div class="pix-head">
-              <span>PIX</span><span>Dízimos &amp; ofertas</span>
+        <div class="wrap ev-wrap">
+          <div class="head">
+            <div>
+              <h2>Próximos eventos</h2>
+              <p>Eventos especiais da igreja, além dos cultos da semana. Venha e traga alguém.</p>
             </div>
+          </div>
+          <div class="ev-car">
+            <!-- Carrossel: arraste para o lado; as bolinhas e as setas levam a cada evento -->
+            <ul class="ev-cartoes" id="evCartoes" tabindex="0" aria-label="Próximos eventos"></ul>
+            <div class="ev-nav" id="evNav" hidden>
+              <button type="button" class="ev-seta" id="evAnterior" aria-label="Evento anterior">←</button>
+              <div class="ev-pontos" id="evPontos"></div>
+              <span class="ev-conta" id="evConta"></span>
+              <button type="button" class="ev-seta" id="evProximo" aria-label="Próximo evento">→</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="cultos">
+        <div class="wrap">
+          <div class="head">
+            <div>
+              <h2>A semana na casa de Deus</h2>
+              <p>Toda a programação em um só lugar. O dia de hoje aparece em destaque.</p>
+            </div>
+          </div>
+          <div class="week" id="board"></div>
+        </div>
+      </section>
+
+      <section class="sec" id="visite">
+        <div class="wrap">
+          <div class="head">
+            <div>
+              <h2>As portas estão abertas</h2>
+              <p>Estamos em Ituiutaba, MG. Será uma alegria receber você.</p>
+            </div>
+          </div>
+          <div class="visit">
+            <div class="map">
+              <iframe
+                title="Mapa da Assembleia de Deus Missão em Ituiutaba"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3772.7930033933885!2d-49.46996198831055!3d-18.984747009498797!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94a231c1dc5e3fe1%3A0xe89d07437d5158a1!2sAssembleia%20de%20Deus%20Miss%C3%A3o%20Ituiutaba!5e0!3m2!1spt-BR!2sbr!4v1794620904179!5m2!1spt-BR!2sbr"
+                allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <div class="visit-card">
+              <h3>Primeira vez?</h3>
+              <ul class="tips">
+                <li><span><b>Chegue cedo:</b> 10 minutos antes é o ideal.</span></li>
+                <li><span><b>Venha como está:</b> não há código de vestimenta.</span></li>
+                <li><span><b>Traga a família:</b> temos programação para as crianças.</span></li>
+              </ul>
+              <a class="btn main" href="https://www.google.com/maps/search/?api=1&amp;query=Assembleia+de+Deus+Miss%C3%A3o+Ituiutaba" target="_blank" rel="noopener">Abrir no Google Maps <span class="go out" aria-hidden="true">↗</span></a>
+              <a class="small-link" href="congregacoes">Mora em outro bairro? <b>Veja nossas congregações</b></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" style="padding-top:0">
+        <div class="wrap teasers">
+          <a class="teaser" href="quem-somos">
+            <div><h3>Quem somos</h3><span class="faces" aria-hidden="true"><img width="96" height="96" decoding="async" src="./assets/logo-topo.webp" alt="" style="background:#000" /></span></div>
+            <p><b style="color:var(--text)">Uma igreja feita de gerações.</b> Nascida de um chamado missionário e construída pelas mãos das famílias de Ituiutaba. Conheça nossa história.</p>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="teaser" href="ministerios">
+            <div><h3>Ministérios</h3><span class="faces" aria-hidden="true"><img width="96" height="96" loading="lazy" decoding="async" src="./assets/missaokids.webp" alt="" /><img width="96" height="96" loading="lazy" decoding="async" src="./assets/missaoteens.webp" alt="" /><img width="96" height="96" loading="lazy" decoding="async" src="./assets/missaojovem.webp" alt="" /><img width="96" height="96" loading="lazy" decoding="async" src="./assets/missaomulheres.webp" alt="" /><img width="96" height="96" loading="lazy" decoding="async" src="./assets/missaohomens.webp" alt="" /><img width="96" height="96" loading="lazy" decoding="async" src="./assets/melhoridade.webp" alt="" /><img width="96" height="96" loading="lazy" decoding="async" src="./assets/orquestra.webp" alt="" /><img width="96" height="96" loading="lazy" decoding="async" src="./assets/louvor.webp" alt="" /></span></div>
+            <p><b style="color:var(--text)">Há um lugar para você.</b> Crianças, adolescentes, jovens, mulheres, homens, melhor idade, orquestra e louvor.</p>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="teaser" href="congregacoes">
+            <div><h3>Congregações</h3><span class="pins" aria-hidden="true"><span style="--c:#7b33e0">B</span><span style="--c:#d4339f">N</span><span style="--c:#f0473e">J</span><span style="--c:#f57b2c">A</span><span style="--c:#b4329f">P</span></span></div>
+            <p><b style="color:var(--text)">Também estamos no seu bairro.</b> Congregações no Bairro Brasil, Natal, Junqueira, Alvorada e Pirapitinga.</p>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="sec" id="midia">
+        <div class="wrap">
+          <div class="head">
+            <div>
+              <h2>Perto de você, onde estiver</h2>
+              <p>Assista, acompanhe e receba os avisos da igreja.</p>
+            </div>
+          </div>
+          <div class="media">
+            <a class="rv" href="https://www.youtube.com/@assembleiadedeus.ituiutaba" target="_blank" rel="noopener noreferrer">
+              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/youtube.webp" alt="" />
+              <span><b>YouTube</b><small>Cultos ao vivo e mensagens gravadas</small></span>
+              <span class="go out" aria-hidden="true">↗</span>
+            </a>
+            <a class="rv" href="https://www.instagram.com/assembleiadedeus.ituiutaba" target="_blank" rel="noopener noreferrer">
+              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/instagram.webp" alt="" />
+              <span><b>Instagram</b><small>@assembleiadedeus.ituiutaba</small></span>
+              <span class="go out" aria-hidden="true">↗</span>
+            </a>
+            <a class="rv" href="https://chat.whatsapp.com/AYAnTS1vn7K410V5juhOML?s=sw&amp;p=i&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener noreferrer">
+              <img width="96" height="96" loading="lazy" decoding="async" src="./assets/whatsapp.webp" alt="" />
+              <span><b>WhatsApp</b><small>Grupo informativo da igreja</small></span>
+              <span class="go out" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="give grain" id="ofertas">
+        <div class="wrap give-in">
+          <div class="rv">
+            <h2>Semeie com <span class="grad-text">alegria</span></h2>
+            <blockquote>“Cada um contribua segundo propôs no seu coração; não com tristeza, ou por necessidade.”<cite>2 Coríntios 9:7</cite></blockquote>
+          </div>
+          <div class="pixcard" style="--d:.1s">
+            <div class="pix-head"><b>PIX</b><span>Dízimos e ofertas</span></div>
             <img width="744" height="721" loading="lazy" decoding="async" class="pix-qr" src="./assets/qrcode.webp" alt="QR Code para contribuição via PIX" />
             <p class="pix-label">Chave (e-mail)</p>
             <code id="pixKey">pix.ituiutaba@adsjcampos.com.br</code>
-            <button type="button" id="copyPix"><span class="copy-label">Copiar chave</span></button>
+            <button type="button" class="btn" id="copyPix"><span class="copy-label">Copiar chave</span></button>
             <span class="ok" id="copyOk" role="status"></span>
           </div>
         </div>
       </section>
-
     </main>
-
     <footer>
-      <p class="big">Assembleia de Deus <em>Missão</em></p>
-      <div class="foot-row">
-        <span>Ituiutaba, MG</span>
-        <span class="foot-contact">Contato: <a href="mailto:admissao@assembleiadedeusituiutaba.com">admissao@assembleiadedeusituiutaba.com</a></span>
-        <span class="foot-social">
-          <a href="https://www.youtube.com/@assembleiadedeus.ituiutaba" target="_blank" rel="noopener">YouTube</a>
-          <a href="https://www.instagram.com/assembleiadedeus.ituiutaba" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://chat.whatsapp.com/AYAnTS1vn7K410V5juhOML?s=sw&amp;p=i&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">WhatsApp</a>
-        </span>
-        <span>© <span id="year">2026</span></span>
+      <div class="wrap">
+        <div class="f-top">
+          <p class="f-name disp">Assembleia de Deus Missão</p>
+          <div class="f-steps"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="f-row">
+          <span>Ituiutaba, MG</span>
+          <span>Contato: <a href="mailto:admissao@assembleiadedeusituiutaba.com">admissao@assembleiadedeusituiutaba.com</a></span>
+          <span class="f-social">
+            <a href="https://www.youtube.com/@assembleiadedeus.ituiutaba" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.instagram.com/assembleiadedeus.ituiutaba" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://chat.whatsapp.com/AYAnTS1vn7K410V5juhOML?s=sw&amp;p=i&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">WhatsApp</a>
+          </span>
+          <span class="grow">© <span id="year">2026</span></span>
+        </div>
+        <p class="f-legal">Igreja Evangélica Assembleia de Deus em Ituiutaba · CNPJ 06.225.125/0001-04</p>
       </div>
-      <p class="foot-legal">Igreja Evangélica Assembleia de Deus em Ituiutaba · CNPJ 06.225.125/0001-04</p>
     </footer>
-
     <script src="script.js"></script>
   </body>
 </html>

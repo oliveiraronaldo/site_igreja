@@ -38,6 +38,29 @@ def recorte_quadrado(img):
     return img.crop((esq, topo, esq + lado, topo + lado))
 
 
+def logo_topo():
+    """Ícone do topo (folha no círculo preto): a folha branca no centro exato,
+    com folga para a borda redonda não cortar a ponta."""
+    import math
+    img = Image.open(ASSETS / "logo.png").convert("RGBA")
+    px = img.load()
+    pts = [(x, y) for y in range(0, img.height, 2) for x in range(0, img.width, 2)
+           if px[x, y][3] > 128 and min(px[x, y][:3]) > 150]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    cx, cy = (min(xs) + max(xs) + 2) / 2, (min(ys) + max(ys) + 2) / 2
+    raio = max(math.hypot(x - cx, y - cy) for x, y in pts)
+    lado = 192
+    escala = 0.40 * lado / raio  # a folha ocupa 80% do diâmetro do círculo
+    meio = raio * 1.15
+    folha = img.crop((round(cx - meio), round(cy - meio), round(cx + meio), round(cy + meio)))
+    novo = round(2 * meio * escala)
+    folha = folha.resize((novo, novo), Image.LANCZOS)
+    saida = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
+    saida.alpha_composite(folha, ((lado - novo) // 2, (lado - novo) // 2))
+    saida.save(ASSETS / "logo-topo.webp", "WEBP", quality=90, method=6)
+    print("logo-topo.webp       centralizado %dx%d" % (lado, lado))
+
+
 def main():
     total_antes = total_depois = 0
     for nome, (lado, quadrado) in ALVOS.items():
@@ -57,6 +80,7 @@ def main():
         total_depois += depois
         print("%-20s %5d KB -> %4d KB  %dx%d" % (nome, antes // 1024, depois // 1024, img.width, img.height))
     print("TOTAL %d KB -> %d KB" % (total_antes // 1024, total_depois // 1024))
+    logo_topo()
 
 
 if __name__ == "__main__":

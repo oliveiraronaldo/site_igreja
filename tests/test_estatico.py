@@ -387,4 +387,71 @@ def test_agenda_se_chama_proximos_eventos():
     # "Próximos eventos" separa os eventos especiais da programação semanal dos cultos
     html = (RAIZ / "index.html").read_text(encoding="utf-8")
     secao = re.search(r'<section class="sec" id="agenda".*?</section>', html, re.S).group(0)
-    assert "<h2>Próximos<br /><em>eventos</em></h2>" in secao
+    assert "<h2>Próximos eventos</h2>" in secao
+
+
+# ---------- Tema escuro ----------
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_pagina_avisa_que_e_escura(pagina):
+    """Sem este aviso, navegadores de celular com modo escuro escurecem o site de novo:
+    botões brancos ficam pretos e as fotos, apagadas. Usa só "dark" (sem "only"),
+    o valor que todos os navegadores entendem."""
+    texto = (RAIZ / pagina).read_text(encoding="utf-8")
+    assert '<meta name="color-scheme" content="dark" />' in texto
+    css = (RAIZ / "style.css").read_text(encoding="utf-8")
+    raiz = css.split(":root{", 1)[1].split("}", 1)[0]
+    assert "color-scheme:dark;" in raiz
+    bloco = re.search(r"@media \(prefers-color-scheme:dark\)\{(.*?)\n\}", css, re.S)
+    assert bloco and "color-scheme:dark" in bloco.group(1), "Falta o bloco de estilos para o modo escuro"
+
+
+def test_salmo_122_completo_na_home():
+    # o título "Vamos à casa do Senhor." vem do Salmo 122:1; a legenda da fachada cita o versículo inteiro
+    with open(os.path.join(RAIZ, "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    assert "“Alegrei-me quando me disseram: Vamos à casa do Senhor.” · Salmos 122:1" in html
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_nome_do_link_do_topo_inclui_o_texto_visivel(pagina):
+    # o leitor de tela anuncia o aria-label; ele precisa conter o que a pessoa vê ("AD Missão Ituiutaba")
+    with open(os.path.join(RAIZ, pagina), encoding="utf-8") as f:
+        html = f.read()
+    m = re.search(r'<a class="mark"[^>]*aria-label="([^"]*)"', html)
+    assert m and m.group(1).startswith("AD Missão Ituiutaba"), m and m.group(1)
+
+
+def _contraste_com_branco(hexa):
+    def canal(x):
+        x /= 255
+        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hexa[i:i + 2], 16) for i in (1, 3, 5))
+    lum = 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+    return 1.05 / (lum + 0.05)
+
+
+def test_texto_branco_sobre_degrade_legivel():
+    # a etiqueta "Amanhã"/"Faltam N dias" dos eventos e o botão "Ao vivo agora" têm texto branco sobre degradê:
+    # usam o degradê escuro, e cada cor dele tem contraste de pelo menos 4,5:1 com o branco
+    with open(os.path.join(RAIZ, "style.css"), encoding="utf-8") as f:
+        css = f.read()
+    for regra in (".ev-falta{", ".live.is-live{"):
+        corpo = css.split(regra, 1)[1].split("}", 1)[0]
+        assert "background:var(--grad-escuro)" in corpo, regra
+    escuro = re.search(r"--grad-escuro:([^;]+);", css).group(1)
+    cores = re.findall(r"#[0-9a-fA-F]{6}", escuro)
+    assert cores, "--grad-escuro deve usar cores hexadecimais de 6 dígitos"
+    for cor in cores:
+        assert _contraste_com_branco(cor) >= 4.5, cor
+
+
+def test_nomes_dos_ministerios():
+    # descrições pedidas pelo Ronaldo em 30/12/2026
+    with open(os.path.join(RAIZ, "ministerios.html"), encoding="utf-8") as f:
+        html = f.read()
+    pares = re.findall(r"<h3>([^<]+)</h3><p>([^<]+)</p>", html)
+    assert pares == [
+        ("Crianças", "Missão Kids"), ("Adolescentes", "Missão Teens"), ("Jovens", "Missão Jovem"),
+        ("Mulheres", "Missão com Mulheres"), ("Homens", "Missão com Homens"), ("Melhor Idade", "Missão Melhor Idade 50+"),
+    ]

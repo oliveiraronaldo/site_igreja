@@ -218,6 +218,7 @@ def test_proximo_culto(abrir, agora, rotulo, nome, quando, falta):
     assert not problemas, "\n".join(problemas)
 
 
+
 ARTE_VIRADA = "./assets/eventos/2026-12-31-culto-da-virada.webp"
 EVENTOS_NO_LUGAR_DO_CULTO = [
     {"titulo": "Culto da Virada", "data": "2026-12-31", "hora": "21:30", "local": "Templo sede", "arte": ARTE_VIRADA,
@@ -249,6 +250,25 @@ def test_proximo_culto_quando_tem_evento(abrir, agora, rotulo, nome, quando, fal
     assert not problemas, "\n".join(problemas)
 
 
+@pytest.mark.parametrize("tela, dias", [
+    ("celular", ["Domingo", "Segunda", "Terça", "Quinta"]),
+    ("celular-pequeno", ["Domingo", "Segunda", "Terça", "Quinta"]),
+    ("computador", ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]),
+])
+def test_semana_no_celular_so_dias_com_culto(abrir, tela, dias):
+    """No celular, os dias sem culto ficam escondidos; no computador a semana aparece inteira."""
+    page, _ = abrir("index.html", tela)
+    visiveis = page.locator("#board .wd").evaluate_all(
+        "cols => cols.filter(c => c.getClientRects().length).map(c => c.querySelector('.wd-name').firstChild.textContent.trim())")
+    assert visiveis == dias
+
+
+def test_semana_em_barras_pela_quantidade_de_cultos(abrir):
+    """No computador cada dia é uma barra: o domingo (3 cultos) é mais alto que a segunda (1) e que a quarta (sem culto)."""
+    page, _ = abrir("index.html", "computador")
+    alturas = page.locator("#board .wd").evaluate_all("cols => cols.map(c => c.getBoundingClientRect().height)")
+    assert alturas[0] > alturas[1] > alturas[3], alturas
+
 
 def test_ano_no_rodape(abrir):
     page, _ = abrir("index.html", agora=datetime.datetime(2027, 3, 1, 12, 0, tzinfo=FUSO))
@@ -261,6 +281,19 @@ def test_ministerios_e_musica(abrir):
     page, _ = abrir("ministerios.html")
     assert page.locator("#ministerios .a-card").count() == 6
     assert page.locator("#musica .record").count() == 2
+    # cada grupo de música tem a capa e o disco saindo dela, com o logo no centro do disco
+    assert page.locator("#musica .record .sleeve").count() == 2
+    assert page.locator("#musica .record .vinyl .label img").count() == 2
+
+
+@pytest.mark.parametrize("tela", ["celular", "computador"])
+def test_ministerios_com_logo_redondo_e_nome_ao_lado(abrir, tela):
+    page, problemas = abrir("ministerios.html", tela)
+    for cartao in page.locator("#ministerios .a-card").all():
+        logo, nome = cartao.locator(".pic").bounding_box(), cartao.locator("h3").bounding_box()
+        assert abs(logo["width"] - logo["height"]) <= 1          # redondo, não esticado
+        assert nome["x"] >= logo["x"] + logo["width"]             # o nome fica ao lado do logo
+    assert not problemas, "\n".join(problemas)
 
 
 # ---------- Congregações ----------
@@ -345,6 +378,13 @@ def test_congregacoes_teclado(abrir):
         (datetime.datetime(2026, 11, 22, 20, 45, tzinfo=FUSO), True),   # domingo, culto em andamento
         (datetime.datetime(2026, 11, 22, 21, 31, tzinfo=FUSO), False),  # domingo, depois do culto
         (datetime.datetime(2026, 11, 18, 10, 0, tzinfo=FUSO), False),   # quarta de manhã, sem culto
+        # só os cultos de domingo e terça às 19:30 têm transmissão
+        (datetime.datetime(2026, 11, 17, 19, 25, tzinfo=FUSO), True),   # terça, 5 min antes do Culto da Palavra
+        (datetime.datetime(2026, 11, 17, 21, 0, tzinfo=FUSO), True),    # terça, culto em andamento
+        (datetime.datetime(2026, 11, 22, 17, 45, tzinfo=FUSO), False),  # domingo 17:30, culto sem live
+        (datetime.datetime(2026, 11, 22, 9, 30, tzinfo=FUSO), False),   # domingo, EBD sem live
+        (datetime.datetime(2026, 11, 16, 19, 45, tzinfo=FUSO), False),  # segunda, Círculo de Oração sem live
+        (datetime.datetime(2026, 11, 19, 19, 45, tzinfo=FUSO), False),  # quinta, Culto Fé sem live
     ],
 )
 @pytest.mark.parametrize("pagina", ["index.html", "congregacoes.html"])
@@ -445,11 +485,21 @@ def test_agenda_vira_carrossel_no_celular(abrir):
     assert not problemas, "\n".join(problemas)
 
 
-def test_agenda_em_grade_no_computador(abrir):
+def test_agenda_carrossel_no_computador(abrir):
+    """No computador aparecem dois cartões por vez, com setas para passar."""
     page, problemas = abrir("index.html", "computador", eventos=EVENTOS_DE_EXEMPLO)
-    topos = page.locator("#evCartoes").evaluate("l => [...l.children].map(c => c.offsetTop)")
-    assert topos[0] == topos[1] == topos[2], "No computador os cartões ficam em grade: %s" % topos
-    assert page.locator("#evPontos").is_hidden()
+    lista = page.locator("#evCartoes")
+    lista.scroll_into_view_if_needed()
+    topos = lista.evaluate("l => [...l.children].map(c => c.offsetTop)")
+    assert len(set(topos)) == 1, "Os cartões deveriam ficar lado a lado: %s" % topos
+    visiveis = lista.evaluate("l => [...l.children].filter(c => { const r = c.getBoundingClientRect(), b = l.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; }).length")
+    assert visiveis == 2, "Deveriam aparecer 2 cartões inteiros, apareceram %d" % visiveis
+    anterior, proximo = page.locator("#evAnterior"), page.locator("#evProximo")
+    assert proximo.is_visible() and anterior.is_disabled()
+    assert page.locator("#evConta").text_content() == "1 de 4"
+    proximo.click()
+    page.wait_for_function("document.getElementById('evCartoes').scrollLeft > 0")
+    page.wait_for_function("!document.getElementById('evAnterior').disabled")
     assert not problemas, "\n".join(problemas)
 
 
@@ -458,3 +508,160 @@ def test_agenda_um_evento_sem_pontinhos_no_celular(abrir):
     assert page.locator("#evCartoes .ev-card").count() == 1
     assert page.locator("#evPontos").is_hidden()
     assert page.evaluate("document.documentElement.scrollWidth") <= TELAS["celular"]["width"]
+
+
+@pytest.mark.parametrize(
+    "data, ate, texto, datas_agenda",
+    [
+        # evento de um dia: 2 horas na agenda
+        ("2099-03-10", None, "10 de março · 19:30", "20990310T193000/20990310T213000"),
+        # vários dias no mesmo mês
+        ("2099-02-13", "2099-02-14", "13–14 de fevereiro · 19:30", "20990213T193000/20990214T213000"),
+        # vira o mês (e o ano): mostra os dois meses e a agenda vai até o último dia
+        ("2099-12-30", "2100-01-02", "30 de dezembro a 2 de janeiro · 19:30", "20991230T193000/21000102T213000"),
+    ],
+)
+def test_agenda_datas_de_eventos_de_varios_dias(abrir, data, ate, texto, datas_agenda):
+    evento = {"titulo": "Evento de teste", "data": data, "hora": "19:30", "local": "Templo sede", "arte": ARTE,
+              "alt": "Arte de exemplo de um evento, só para o teste das datas"}
+    if ate:
+        evento["ate"] = ate
+    page, problemas = abrir("index.html", "computador", eventos=[evento])
+    cartao = page.locator("#evCartoes .ev-card")
+    assert texto in cartao.text_content()
+    assert "dates=" + datas_agenda in cartao.locator("a", has_text="Salvar na agenda").get_attribute("href")
+    assert not problemas, "\n".join(problemas)
+
+
+# ---------- Leitura no celular (fundo escuro) ----------
+
+CONTRASTE_JS = """
+(seletores) => {
+  function rgb(c) { const m = c.match(/[\\d.]+/g); return m ? m.map(Number) : null; }
+  function lum(c) {
+    const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function fundo(el) {
+    for (let e = el; e; e = e.parentElement) {
+      const c = rgb(getComputedStyle(e).backgroundColor);
+      if (c && (c.length < 4 || c[3] > 0.5)) return c;
+    }
+    return rgb(getComputedStyle(document.body).backgroundColor);
+  }
+  const res = [];
+  for (const sel of seletores) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (!el.getClientRects().length || !el.textContent.trim()) continue;
+      const a = lum(rgb(getComputedStyle(el).color)), b = lum(fundo(el));
+      res.push([sel, el.textContent.trim().slice(0, 30), (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)]);
+    }
+  }
+  return res;
+}
+"""
+
+
+@pytest.mark.parametrize(
+    "pagina, seletores",
+    [
+        ("index.html", [".head p", ".sub", ".ev-when > span:first-child", ".wd:not(.today) li span", ".wd-none", ".media small", ".teaser p", ".tips li", ".f-row"]),
+        ("congregacoes.html", [".head p", '.cg-tab[aria-selected="false"]', ".cg-note", ".cg-info small"]),
+        ("ministerios.html", [".head p", ".a-card p", ".record small"]),
+        ("quem-somos.html", [".head p", ".story", ".pillars li span"]),
+    ],
+)
+def test_textos_secundarios_legiveis_no_celular(abrir, pagina, seletores):
+    """Contraste mínimo de 4,5:1 (nível AA) para textos secundários e abas não escolhidas."""
+    page, _ = abrir(pagina, "celular", agora=datetime.datetime(2026, 12, 29, 12, 0, tzinfo=FUSO))
+    medidas = page.evaluate(CONTRASTE_JS, seletores)
+    assert medidas, "Nenhum texto encontrado para medir"
+    fracos = [m for m in medidas if m[2] < 4.5]
+    assert not fracos, "Contraste abaixo de 4,5:1: %s" % fracos
+
+
+@pytest.mark.parametrize("pagina, faixas", [
+    ("index.html", ["#cultos", "#midia"]),
+    ("quem-somos.html", ["#missao"]),
+    ("ministerios.html", ["#musica"]),
+])
+def test_secoes_separadas_por_faixas(abrir, pagina, faixas):
+    """No fundo escuro, algumas seções têm fundo e bordas próprios para não se misturarem."""
+    page, _ = abrir(pagina, "celular")
+    corpo = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    for faixa in faixas:
+        estilo = page.locator(faixa).evaluate("s => [getComputedStyle(s).backgroundColor, getComputedStyle(s).borderTopWidth]")
+        assert estilo[0] != corpo, "%s tem o mesmo fundo da página" % faixa
+        assert estilo[1] != "0px", "%s sem borda separando" % faixa
+
+
+def test_cartoes_se_destacam_do_fundo(abrir):
+    page, _ = abrir("index.html", "celular", eventos=EVENTOS_DE_EXEMPLO[:2])
+    cartao, fundo = page.evaluate(
+        "[getComputedStyle(document.querySelector('.ev-card')).backgroundColor, getComputedStyle(document.body).backgroundColor]")
+    assert cartao != fundo
+
+
+@pytest.mark.parametrize("tela", ["celular", "celular-pequeno"])
+def test_um_evento_centralizado_no_celular(abrir, tela):
+    page, problemas = abrir("index.html", tela, eventos=EVENTOS_DE_EXEMPLO[:1])
+    cartao = page.locator("#evCartoes .ev-card")
+    cartao.scroll_into_view_if_needed()
+    caixa = cartao.bounding_box()
+    largura = dict(TELAS, **TELAS_EXTRAS)[tela]["width"]
+    esquerda, direita = caixa["x"], largura - (caixa["x"] + caixa["width"])
+    assert abs(esquerda - direita) <= 2, "Cartão fora do centro: %.0fpx à esquerda e %.0fpx à direita" % (esquerda, direita)
+    assert caixa["width"] >= largura * 0.85, "Com um evento só, o cartão ocupa a largura da tela"
+    assert not problemas, "\n".join(problemas)
+
+
+ICONE_JS = """img => {
+  const c = document.createElement('canvas'), n = 192;
+  c.width = c.height = n;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n).data;
+  let x0 = n, y0 = n, x1 = 0, y1 = 0, longe = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 4;
+    if (d[i + 3] > 128 && d[i] > 150 && d[i + 1] > 150 && d[i + 2] > 150) {
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      longe = Math.max(longe, Math.hypot(x + .5 - n / 2, y + .5 - n / 2));
+    }
+  }
+  return {dx: (x0 + x1 + 1) / 2 - n / 2, dy: (y0 + y1 + 1) / 2 - n / 2, raio: longe / (n / 2),
+          redondo: getComputedStyle(img).borderRadius};
+}"""
+
+
+@pytest.mark.parametrize("pagina", ["index.html", "quem-somos.html"])
+@pytest.mark.parametrize("tela", ["celular", "computador"])
+def test_icone_do_topo_centralizado_e_inteiro(abrir, pagina, tela):
+    page, _ = abrir(pagina, tela)
+    img = page.locator("header .mark img")
+    img.evaluate("i => i.complete || new Promise(r => i.onload = r)")
+    m = img.evaluate(ICONE_JS)
+    assert m["redondo"] == "50%"
+    # a folha fica no meio do círculo (até 4% do lado de diferença)
+    assert abs(m["dx"]) <= 8 and abs(m["dy"]) <= 8, m
+    # e nenhuma parte branca encosta na borda redonda, que corta o que passa dela
+    assert m["raio"] <= 0.9, m
+
+
+@pytest.mark.parametrize("tela", ["celular", "celular-pequeno", "computador"])
+def test_legenda_do_salmo_inteira_na_tela(abrir, tela):
+    # o versículo completo pode ocupar duas linhas no celular: não pode ser cortado pelo fim da área do início
+    page, problemas = abrir("index.html", tela)
+    legenda = page.locator(".facade figcaption").bounding_box()
+    inicio = page.locator(".hero").bounding_box()
+    assert legenda["y"] + legenda["height"] <= inicio["y"] + inicio["height"], (legenda, inicio)
+    assert legenda["x"] >= 0 and legenda["x"] + legenda["width"] <= page.viewport_size["width"]
+    assert not problemas, "\n".join(problemas)
+
+
+def test_salmo_da_fachada_e_lido_pelo_leitor_de_tela(abrir):
+    # a foto é uma imagem com descrição, e a legenda com o versículo continua sendo texto
+    page, _ = abrir("index.html", "celular")
+    arvore = page.locator(".facade").aria_snapshot()
+    assert 'img "Fachada do templo' in arvore
+    assert "Alegrei-me quando me disseram: Vamos à casa do Senhor." in arvore
